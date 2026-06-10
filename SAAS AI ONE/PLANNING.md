@@ -1,0 +1,64 @@
+# PLANNING.md — AI ONE
+Laatste update: 2026-06-11 00:00
+Versie: 0.1.1
+
+## Statistieken
+- Totaal WBS-items: 15
+- Voltooid: 1 (7%)
+- In uitvoering: 0
+- Resterend: 14
+- Geschatte resterende uren: ~70
+
+## Huidige fase
+Fase 0 — SaaS Fundament
+Status: ACTIEF
+Gestart: 2026-06-11
+Verwachte afronding: TBD
+
+## WBS Voortgang
+
+### MODULE 0 — SaaS Fundament
+
+| WBS-code | Taak | Status | Uren besteed | Datum voltooid | Opmerkingen |
+|----------|------|--------|--------------|----------------|-------------|
+| 0.1.1 | Repository structuur & project initialisatie | ✅ Voltooid | 0.5u | 2026-06-11 | Directorystructuur, .env.example, docker-compose.yml |
+| 0.1.2 | Supabase setup: schema, tenants tabel, RLS basis | ⏳ Gepland | — | — | — |
+| 0.1.3 | Next.js 14 frontend initialiseren + Tailwind + Supabase client | ⏳ Gepland | — | — | — |
+| 0.2.1 | FastAPI project initialiseren + auth middleware + health endpoint | ⏳ Gepland | — | — | — |
+| 0.2.2 | Multi-tenant middleware: tenant_id extractie uit JWT | ⏳ Gepland | — | — | — |
+| 0.3.1 | Supabase Auth integratie (login/register pagina's) | ⏳ Gepland | — | — | — |
+| 0.3.2 | Onboarding flow: tenant aanmaken na registratie | ⏳ Gepland | — | — | — |
+| 0.3.3 | Dashboard layout + protected routes | ⏳ Gepland | — | — | — |
+| 0.4.1 | Stripe checkout: subscription aanmaken | ⏳ Gepland | — | — | — |
+| 0.4.2 | Stripe webhook: status updaten in Supabase | ⏳ Gepland | — | — | — |
+| 0.4.3 | Subscription gating: toegang op basis van stripe_status | ⏳ Gepland | — | — | — |
+| 0.5.1 | Vercel configuratie frontend | ⏳ Gepland | — | — | — |
+| 0.5.2 | Railway/Render configuratie backend | ⏳ Gepland | — | — | — |
+
+### MODULE 1 — Bedrijfsassistent
+*(Gepland na goedkeuring Module 0)*
+
+### MODULE 2 — Kennisbank
+*(Gepland na goedkeuring Module 0)*
+
+### MODULE 3 — Procesautomatisering
+*(Gepland na goedkeuring Module 0)*
+
+## Fasegrenzen & goedkeuringen
+
+| Fase | Voltooid op | Goedgekeurd door | Goedgekeurd op | Notities |
+|------|-------------|------------------|----------------|----------|
+| Fase 0 | — | — | — | Actief |
+
+## Bekende openstaande punten
+- Supabase project URL en keys nog niet ingevuld (wachten op provisioning)
+- Stripe price IDs nog niet bekend (wachten op Stripe dashboard setup)
+- Docker Dockerfiles voor frontend/backend nog aan te maken in WBS 0.1.3 en 0.2.1
+
+## Architectuurbeslissingen (ADR)
+
+| Datum | Beslissing | Alternatieven overwogen | Reden keuze |
+|-------|-----------|------------------------|-------------|
+| 2026-06-11 | FastAPI (Python) voor backend | Node.js/Express, Bun | Python ecosysteem voor AI/ML integraties (LangChain, OpenAI SDK) |
+| 2026-06-11 | Supabase voor database + auth | Firebase, PlanetScale, zelf-hosted Postgres | Ingebouwde RLS, auth, realtime + pgvector voor RAG |
+| 2026-06-11 | n8n voor procesautomatisering | Zapier, Make, zelfgebouwde orchestrator | Self-hostable, gratis voor eigen gebruik, visuele editor |

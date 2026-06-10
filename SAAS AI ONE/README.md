@@ -1,0 +1,114 @@
+# AI ONE
+> Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
+
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 7% voltooid
+
+## Inhoudsopgave
+1. [Overzicht](#overzicht)
+2. [Architectuur](#architectuur)
+3. [Installatie](#installatie)
+4. [Configuratie](#configuratie)
+5. [Gebruik](#gebruik)
+6. [API-documentatie](#api-documentatie)
+7. [Deployment](#deployment)
+8. [Wat is er gebouwd](#wat-is-er-gebouwd)
+9. [Roadmap](#roadmap)
+
+## Overzicht
+
+AI ONE is een multi-tenant SaaS platform voor bedrijven die AI willen inzetten voor hun dagelijkse werkzaamheden. Het platform biedt een AI bedrijfsassistent, een kennisbank met documentzoekfunctionaliteit, en procesautomatisering via n8n workflows.
+
+**Doelgroep:** MKB-bedrijven en teams die AI-tools willen gebruiken zonder technische kennis.
+**Kernwaarde:** Alles-in-één AI werkplek — vragen stellen, documenten doorzoeken, processen automatiseren.
+
+## Architectuur
+
+```
+AI ONE/
+├── frontend/              # Next.js 14 + Tailwind — nog niet gebouwd
+├── backend/               # FastAPI Python 3.11 — nog niet gebouwd
+├── supabase/
+│   └── migrations/        # SQL migraties — nog leeg
+├── n8n-templates/         # n8n workflow exports — nog leeg
+├── docs/                  # Aanvullende documentatie
+├── .env.example           # ✅ Aanwezig
+├── docker-compose.yml     # ✅ Aanwezig
+├── PLANNING.md            # ✅ Voortgangsdocument
+└── README.md              # ✅ Dit document
+```
+
+**Componenten (gepland):**
+- **Frontend**: Next.js 14 App Router + Tailwind CSS — `./frontend/`
+- **Backend**: FastAPI Python 3.11 REST API — `./backend/`
+- **Database**: Supabase PostgreSQL + pgvector (voor vector search/RAG)
+- **Auth**: Supabase Auth (JWT-gebaseerd, multi-tenant)
+- **Betalingen**: Stripe Subscriptions
+- **Automatisering**: n8n (self-hosted via Docker)
+- **AI**: OpenAI GPT-4o + embeddings
+
+## Installatie
+
+```bash
+git clone <repo-url>
+cd "AI ONE"
+
+# Kopieer en vul de environment variabelen in
+cp .env.example .env
+# Bewerk .env met jouw Supabase, Stripe en OpenAI credentials
+
+# Start de lokale development omgeving
+docker compose up
+```
+
+> **Let op:** Frontend en backend Dockerfiles worden aangemaakt in respectievelijk WBS 0.1.3 en 0.2.1.
+
+## Configuratie
+
+| Variabele | Beschrijving | Verplicht | Voorbeeld |
+|-----------|-------------|-----------|-----------|
+| NEXT_PUBLIC_SUPABASE_URL | Supabase project URL | Ja | https://xxx.supabase.co |
+| NEXT_PUBLIC_SUPABASE_ANON_KEY | Supabase anon key | Ja | eyJ... |
+| SUPABASE_SERVICE_ROLE_KEY | Supabase service role key (backend only) | Ja | eyJ... |
+| OPENAI_API_KEY | OpenAI API sleutel | Ja | sk-... |
+| STRIPE_SECRET_KEY | Stripe secret key | Ja | sk_test_... |
+| STRIPE_WEBHOOK_SECRET | Stripe webhook signing secret | Ja | whsec_... |
+| NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY | Stripe publishable key | Ja | pk_test_... |
+| JWT_SECRET | Supabase JWT secret (voor backend validatie) | Ja | Uit Supabase dashboard |
+| N8N_BASIC_AUTH_USER | n8n admin gebruikersnaam | Ja | admin |
+| N8N_BASIC_AUTH_PASSWORD | n8n admin wachtwoord | Ja | changeme |
+
+## Gebruik
+
+*Nog niet van toepassing — systeem is nog in de opbouwfase.*
+
+## API-documentatie
+
+*Nog geen endpoints beschikbaar — backend wordt gebouwd in WBS 0.2.1.*
+
+## Deployment
+
+*Deployment configuratie wordt opgezet in WBS 0.5.1 (Vercel) en 0.5.2 (backend).*
+
+## Wat is er gebouwd
+
+### ✅ Voltooid
+- **[WBS 0.1.1]** Repository structuur & project initialisatie: directorystructuur aangemaakt, `.env.example` met alle variabelen, `docker-compose.yml` voor lokale dev omgeving (frontend, backend, n8n), `.gitignore`.
+
+### ⏳ Volgende 3 items
+- **[WBS 0.1.2]** Supabase setup: schema, tenants tabel, RLS basis
+- **[WBS 0.1.3]** Next.js 14 frontend initialiseren + Tailwind + Supabase client
+- **[WBS 0.2.1]** FastAPI project initialiseren + auth middleware + health endpoint
+
+## Roadmap
+
+| Module | Naam | Status |
+|--------|------|--------|
+| Module 0 | SaaS Fundament (auth, multi-tenancy, billing) | 🔄 In uitvoering |
+| Module 1 | Bedrijfsassistent (AI chat, document Q&A) | ⏳ Gepland |
+| Module 2 | Kennisbank (vector search, RAG) | ⏳ Gepland |
+| Module 3 | Procesautomatisering (n8n workflows) | ⏳ Gepland |
+
+## Bekende beperkingen
+
+- Docker Dockerfiles voor frontend en backend nog niet aanwezig (WBS 0.1.3 / 0.2.1)
+- Supabase schema en migraties nog niet opgezet (WBS 0.1.2)
