@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 87% voltooid
+**Status:** ✅ Module 0 voltooid | Fase 1/4 gereed voor start | 15/15 WBS-items groen
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -77,7 +77,8 @@ AI ONE/
 │   └── README.md          # ✅ Instructies voor migraties
 ├── n8n-templates/         # n8n workflow exports — nog leeg
 ├── docs/
-│   └── deployment.md      # ✅ Vercel + Railway deploy checklist
+│   ├── deployment.md             # ✅ Vercel + Railway deploy checklist
+│   └── production-readiness.md   # ✅ Go-live checklist + smoke test
 ├── .env.example           # ✅ Aanwezig
 ├── docker-compose.yml     # ✅ Aanwezig
 ├── PLANNING.md            # ✅ Voortgangsdocument
@@ -206,9 +207,11 @@ Events: checkout.session.completed, customer.subscription.*, invoice.payment_fai
 - **[WBS 0.4.3]** Subscription gating: `isSubscriptionActive()` helper, `<UpgradePrompt>` component, `<SubscriptionGate>` Server Component wrapper. Sidebar badge verbeterd (linkt naar upgrade als inactief). Dashboard toont waarschuwingskaart bij ontbrekend abonnement. TypeScript 0 errors.
 - **[WBS 0.5.1]** Vercel deployment: `vercel.json` (security headers, cache headers), `next.config.mjs` (`poweredByHeader: false`, backend proxy rewrite via `rewrites()`), upgrade naar **Next.js 15 + React 19**, `next build` slaagt, `docs/deployment.md` stap-voor-stap checklist.
 - **[WBS 0.5.2]** Backend deployment: `Dockerfile` (productie, non-root user, gunicorn + uvicorn workers), `.dockerignore`, `railway.toml`, `render.yaml`, `ALLOWED_ORIGINS_EXTRA` env var voor Vercel preview-URLs, `docs/deployment.md` backend-sectie compleet.
+- **[WBS 0.6.1]** CI pipeline: `.github/workflows/ci.yml` — frontend (tsc + `next build`) en backend (`pytest`) draaien automatisch op elke push/PR naar `main`. Node 20 + Python 3.11, dependency caching, concurrency cancel.
+- **[WBS 0.6.2]** Fase 0 afsluiting: `docs/production-readiness.md` checklist met 8 secties en smoke test procedure. PLANNING.md Fase 0 gesloten. Module 0 = **100% voltooid**.
 
 ### ⏳ Volgende stap
-- **Module 0 afronden** — WBS 0.6.x (indien aanwezig) of Module 1 starten
+- **Module 1 — Bedrijfsassistent** starten (na stakeholder-goedkeuring Fase 0)
 - **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
 - **[WBS 0.5.1]** Vercel deployment configuratie
 
@@ -216,7 +219,7 @@ Events: checkout.session.completed, customer.subscription.*, invoice.payment_fai
 
 | Module | Naam | Status |
 |--------|------|--------|
-| Module 0 | SaaS Fundament (auth, multi-tenancy, billing) | 🔄 In uitvoering |
+| Module 0 | SaaS Fundament (auth, multi-tenancy, billing) | ✅ Voltooid |
 | Module 1 | Bedrijfsassistent (AI chat, document Q&A) | ⏳ Gepland |
 | Module 2 | Kennisbank (vector search, RAG) | ⏳ Gepland |
 | Module 3 | Procesautomatisering (n8n workflows) | ⏳ Gepland |

@@ -1,19 +1,19 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 23:00
-Versie: 0.5.2
+Laatste update: 2026-06-11 23:59
+Versie: 0.6.2
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 13 (87%)
+- Voltooid: 15 (100%)
 - In uitvoering: 0
-- Resterend: 2
-- Geschatte resterende uren: ~30
+- Resterend: 0
+- Geschatte resterende uren: 0
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
-Status: ACTIEF
+Status: ✅ VOLTOOID
 Gestart: 2026-06-11
-Verwachte afronding: TBD
+Voltooid: 2026-06-11
 
 ## WBS Voortgang
 
@@ -34,6 +34,8 @@ Verwachte afronding: TBD
 | 0.4.3 | Subscription gating: toegang op basis van stripe_status | ✅ Voltooid | 0.5u | 2026-06-11 | isSubscriptionActive(), UpgradePrompt, SubscriptionGate (Server Component), sidebar badge verbeterd, dashboard statuskaart, TS 0 errors |
 | 0.5.1 | Vercel configuratie frontend | ✅ Voltooid | 1u | 2026-06-11 | vercel.json (security headers), next.config.mjs (poweredByHeader: false, backend proxy rewrite), React 19 + Next.js 15 upgrade, next build ✓, docs/deployment.md |
 | 0.5.2 | Railway/Render configuratie backend | ✅ Voltooid | 0.5u | 2026-06-11 | Dockerfile (productie, non-root, gunicorn), .dockerignore, railway.toml, render.yaml, ALLOWED_ORIGINS_EXTRA env var, gunicorn in requirements.txt, docs/deployment.md uitgebreid |
+| 0.6.1 | GitHub Actions CI pipeline | ✅ Voltooid | 0.25u | 2026-06-11 | .github/workflows/ci.yml: frontend (tsc + next build) + backend (pytest), concurrency cancel, Node 20 + Python 3.11 |
+| 0.6.2 | Fase 0 afsluiting + production readiness | ✅ Voltooid | 0.25u | 2026-06-11 | docs/production-readiness.md checklist, PLANNING.md fase gesloten, README.md Module 0 = 100% |
 
 ### MODULE 1 — Bedrijfsassistent
 *(Gepland na goedkeuring Module 0)*
@@ -48,7 +50,7 @@ Verwachte afronding: TBD
 
 | Fase | Voltooid op | Goedgekeurd door | Goedgekeurd op | Notities |
 |------|-------------|------------------|----------------|----------|
-| Fase 0 | — | — | — | Actief |
+| Fase 0 | 2026-06-11 | — | — | 15/15 items voltooid. Wachten op stakeholder-goedkeuring voor Module 1. |
 
 ## Bekende openstaande punten
 - Supabase project URL en keys nog niet ingevuld (wachten op provisioning)
