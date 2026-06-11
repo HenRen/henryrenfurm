@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 60% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 67% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -47,15 +47,19 @@ AI ONE/
 │   ├── main.py            # FastAPI app + CORS middleware
 │   ├── api/
 │   │   ├── router.py      # Centrale API router (/api/v1/)
-│   │   └── health.py      # GET /api/v1/health
+│   │   ├── health.py      # GET /api/v1/health
+│   │   ├── billing.py     # POST /api/v1/billing/checkout
+│   │   └── webhook.py     # POST /api/v1/billing/webhook (Stripe events)
 │   ├── core/
 │   │   ├── config.py      # Pydantic settings (env vars)
 │   │   ├── auth.py        # JWT validatie + get_current_user dependency
 │   │   ├── database.py    # Supabase service-role client
 │   │   └── tenant.py      # TenantContext + get_current_tenant + CurrentTenant
 │   └── tests/
-│       ├── test_health.py # 4 smoke tests
-│       └── test_tenant.py # 7 tenant middleware tests (11 totaal groen)
+│       ├── test_health.py   # 4 smoke tests
+│       ├── test_tenant.py   # 7 tenant middleware tests
+│       ├── test_billing.py  # 5 Stripe checkout tests
+│       └── test_webhook.py  # 9 Stripe webhook tests (25 totaal groen)
 ├── supabase/
 │   ├── migrations/
 │   │   └── 001_initial_schema.sql  # ✅ tenants, profiles, RLS, pgvector
@@ -121,6 +125,31 @@ docker compose up
 
 ## API-documentatie
 
+### POST /api/v1/billing/webhook
+**Beschrijving:** Ontvangt Stripe webhook events en werkt `tenants.stripe_status` bij.
+**Authenticatie:** Stripe-Signature header (HMAC-SHA256) — geen JWT
+**Ondersteunde events:**
+| Event | Actie |
+|-------|-------|
+| `checkout.session.completed` | Sla `stripe_subscription_id` op |
+| `customer.subscription.created/updated` | Sync `stripe_status` |
+| `customer.subscription.deleted` | Zet `stripe_status = 'canceled'` |
+| `invoice.payment_failed` | Zet `stripe_status = 'past_due'` |
+
+**Response:**
+```json
+{ "data": { "received": true }, "meta": { "count": 1 } }
+```
+**Foutcodes:** 400 INVALID\_SIGNATURE · 400 INVALID\_PAYLOAD
+
+**Configuratie in Stripe dashboard:**
+```
+Endpoint URL: https://your-domain.com/api/v1/billing/webhook
+Events: checkout.session.completed, customer.subscription.*, invoice.payment_failed
+```
+
+---
+
 ### POST /api/v1/billing/checkout
 **Beschrijving:** Maakt een Stripe Checkout Session aan voor een subscription.
 **Authenticatie:** Bearer JWT (Supabase) — vereist actieve/trialing tenant
@@ -162,9 +191,10 @@ docker compose up
 - **[WBS 0.3.2]** Onboarding: `/onboarding` server page, `WorkspaceForm`, `setupWorkspace` Server Action, slug utility.
 - **[WBS 0.3.3]** Dashboard shell: `Sidebar`, `Header`, `NavLink`, `getAuthenticatedUser()`, overview pagina.
 - **[WBS 0.4.1]** Stripe checkout: `POST /api/v1/billing/checkout` (customer aanmaken + sessie), `apiFetch` client wrapper, `/dashboard/upgrade` pricing pagina, `UpgradeButton`, success/cancel pages, 5 pytest tests.
+- **[WBS 0.4.2]** Stripe webhook: `POST /api/v1/billing/webhook` — Stripe-Signature verificatie, 4 event types afgehandeld (`checkout.session.completed`, `subscription.updated/deleted`, `invoice.payment_failed`), customer-lookup fallback, 9 pytest tests (25 totaal groen).
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.4.2]** Stripe webhook: subscription status updaten in Supabase
+- **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
 - **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
 - **[WBS 0.5.1]** Vercel deployment configuratie
 
