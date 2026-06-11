@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
 Laatste update: 2026-06-11
-Versie: 1.5.0
+Versie: 1.6.0
 
 ## Statistieken
 - Totaal WBS-items: 74 (20 Module 0+1 + 54 Module 1A)
-- Voltooid: 34 (46%) — Module 0+1 (20) + Module 1A Fase A (14)
+- Voltooid: 53 (72%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19)
 - In uitvoering: 0
-- Resterend: 40
-- Geschatte resterende uren: ~72 uur (Module 1A Fase B–E)
+- Resterend: 21
+- Geschatte resterende uren: ~44 uur (Module 1A Fase C–E)
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -75,25 +75,25 @@ Voltooid: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 1A.4.1 | BaseExtractor abstracte klasse + Document dataclass | ⏳ Gepland | 1u | Interface voor alle extractors |
-| 1A.4.2 | Extractor: Exact Online (verkooporders, facturen, relaties) | ⏳ Gepland | 3u | exactonline Python SDK + OAuth2 |
-| 1A.4.3 | Extractor: AFAS (medewerkers, verlof, projecten, uren) | ⏳ Gepland | 3u | AFAS App Connector authenticatie |
-| 1A.4.4 | Extractor: Microsoft 365 (SharePoint + Exchange) | ⏳ Gepland | 2u | Microsoft Graph SDK (hergebruik WBS 1.2.3) |
-| 1A.4.5 | Extractor: SQL-databases (PostgreSQL/MySQL/MSSQL) | ⏳ Gepland | 2u | SQLAlchemy + schema-discovery |
-| 1A.4.6 | Extractor: REST API generiek (YAML-configuratie) | ⏳ Gepland | 2u | PyYAML + httpx — geen code nodig per API |
-| 1A.4.7 | Extractor-registry: tenant_id → ExtractorConfig | ⏳ Gepland | 1u | Python dict + Supabase tabel |
-| 1A.5.1 | Document-normalizer: extractor-output → Document object | ⏳ Gepland | 1u | titel, inhoud, bron, metadata, timestamp |
-| 1A.5.2 | Chunking-strategie voor gestructureerde data | ⏳ Gepland | 1.5u | Per record/rij/veld-groep — anders dan PDF |
-| 1A.5.3 | Embedding met nomic-embed-text (lokaal via Ollama) | ⏳ Gepland | 1u | OllamaClient.embed() → 768-dim vectoren |
-| 1A.5.4 | Supabase tabel: klant_systeem_documents + HNSW-index + RLS | ⏳ Gepland | 1u | pgvector migratie, vector(768) kolom |
-| 1A.5.5 | Deduplicatie: hash(tenant+systeem+record+content) | ⏳ Gepland | 1u | Gewijzigde records herverwerkt, rest overgeslagen |
-| 1A.5.6 | Verwijdering-sync: verdwenen records → soft-delete | ⏳ Gepland | 1u | actief=false, hard-delete na 30 dagen |
-| 1A.6.1 | Model-router: taak-type + klant-plan → model-keuze | ⏳ Gepland | 1u | Strategy pattern: snel/licht vs nauwkeurig/zwaar |
-| 1A.6.2 | Retrieval-functie: cosine similarity top-10 chunks | ⏳ Gepland | 1.5u | Supabase RPC match_klant_docs, gefilterd op tenant |
-| 1A.6.3 | Hybride retrieval: vector similarity + metadata-filter | ⏳ Gepland | 1.5u | Supabase pgvector + JSONB filter |
-| 1A.6.4 | Re-ranking: top-10 → top-3 via cross-encoder (lokaal) | ⏳ Gepland | 2u | ms-marco-MiniLM-L-6-v2, sentence-transformers |
-| 1A.6.5 | RAG-chain: vraag + top-3 chunks → Ollama → antwoord + bronnen | ⏳ Gepland | 1.5u | generate_klant_antwoord() met bron-attributie |
-| 1A.6.6 | Hallucination-guard: antwoord alleen op basis van chunks | ⏳ Gepland | 1u | Prompt engineering + verificatie-stap |
+| 1A.4.1 | BaseExtractor abstracte klasse + Document dataclass | ✅ Voltooid | 0.5u | `backend/extractors/base.py` — Document + BaseExtractor ABC |
+| 1A.4.2 | Extractor: Exact Online (verkooporders, facturen, relaties) | ✅ Voltooid | 1.5u | `extractors/exact.py` — OAuth2 refresh, 4 endpoints, paginatie |
+| 1A.4.3 | Extractor: AFAS (medewerkers, verlof, projecten, uren) | ✅ Voltooid | 1.5u | `extractors/afas.py` — App Connector auth, 5 GetConnectors |
+| 1A.4.4 | Extractor: Microsoft 365 (SharePoint + Exchange) | ✅ Voltooid | 1u | `extractors/m365.py` — MSAL client credentials, Graph API |
+| 1A.4.5 | Extractor: SQL-databases (PostgreSQL/MySQL/MSSQL) | ✅ Voltooid | 1u | `extractors/sql.py` — SQLAlchemy 2.x schema-discovery, delta-filter |
+| 1A.4.6 | Extractor: REST API generiek (YAML-configuratie) | ✅ Voltooid | 1u | `extractors/generic_api.py` — page/cursor/offset paginatie, env-vars |
+| 1A.4.7 | Extractor-registry: tenant_id → ExtractorConfig | ✅ Voltooid | 0.5u | `extractors/registry.py` — get_extractor(), build_registry_from_rows() |
+| 1A.5.1 | Document-normalizer: extractor-output → Document object | ✅ Voltooid | 0.5u | `rag/normalizer.py` — control chars, newline collapse, title derive |
+| 1A.5.2 | Chunking-strategie voor gestructureerde data | ✅ Voltooid | 1u | `rag/chunker.py` — tiktoken, structured (ERP/SQL) vs sliding window (M365) |
+| 1A.5.3 | Embedding met nomic-embed-text (lokaal via Ollama) | ✅ Voltooid | 0.5u | `rag/embedder.py` — embed_chunks() async via OllamaClient |
+| 1A.5.4 | Supabase tabel: klant_systeem_documents + HNSW-index + RLS | ✅ Voltooid | 0.5u | `003_klant_systeem_documents.sql` — vector(768), HNSW m=16, 4 RLS policies, match_klant_docs RPC |
+| 1A.5.5 | Deduplicatie: hash(tenant+systeem+record+content) | ✅ Voltooid | 0.5u | `rag/embedder.py` — compute_content_hash() + filter_changed_chunks() |
+| 1A.5.6 | Verwijdering-sync: verdwenen records → soft-delete | ✅ Voltooid | 0.25u | `003_` migratie: actief=false + pg_cron hard-delete na 30d |
+| 1A.6.1 | Model-router: taak-type + klant-plan → model-keuze | ✅ Voltooid | 0.5u | `rag/model_router.py` — TaskType + ClientPlan strategy, Ollama/OpenAI |
+| 1A.6.2 | Retrieval-functie: cosine similarity top-10 chunks | ✅ Voltooid | 0.5u | `rag/retrieval.py` — retrieve_klant_systeem() via match_klant_docs RPC |
+| 1A.6.3 | Hybride retrieval: vector similarity + metadata-filter | ✅ Voltooid | 0.5u | `rag/retrieval.py` — retrieve_hybrid() met JSONB metadata_filter |
+| 1A.6.4 | Re-ranking: top-10 → top-3 via cross-encoder (lokaal) | ✅ Voltooid | 0.5u | `rag/reranker.py` — ms-marco-MiniLM, graceful fallback op similarity |
+| 1A.6.5 | RAG-chain: vraag + top-3 chunks → Ollama → antwoord + bronnen | ✅ Voltooid | 1u | `rag/chain.py` — generate_klant_antwoord(), RAGResponse, bron-attributie |
+| 1A.6.6 | Hallucination-guard: antwoord alleen op basis van chunks | ✅ Voltooid | 0.25u | `rag/chain.py` — _SYSTEM_PROMPT met expliciete guard-instructies |
 
 #### FASE C — Synchronisatie, Scheduling & Beheer (~16 uur · weken 4–6)
 
