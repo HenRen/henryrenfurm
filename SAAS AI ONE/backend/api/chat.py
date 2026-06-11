@@ -4,18 +4,19 @@ from typing import Annotated, AsyncGenerator, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
-from openai import AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, Field
 from supabase import Client
 
 from core.config import Settings, get_settings
 from core.database import get_supabase
 from core.tenant import CurrentTenant, TenantContext
+from llm.llm_provider import BaseLLMProvider, CompletionMessage, LLMProviderError
+from llm.provider_selector import ClientPlan, select_provider
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-# Maximum messages sent as context to OpenAI (oldest dropped first)
+# Maximum messages sent as context (oldest dropped first)
 _MAX_CONTEXT_MESSAGES = 40
 
 # System prompt — injected as the first message in every completion
@@ -33,18 +34,62 @@ _SYSTEM_PROMPT = (
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=8000)
     conversation_id: Optional[str] = None
+    # WBS 1A.10.1 — query_mode: backward-compatible (default='documenten')
+    query_mode: str = Field(
+        default="documenten",
+        description="'documenten' | 'klant_systemen' | 'beide'",
+    )
+
+
+# ── LLM provider dependency (1A.9.5) ──────────────────────────────────────────
+
+async def get_llm_provider(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> BaseLLMProvider:
+    """
+    FastAPI dependency: selecteert de juiste LLM-provider.
+    Kan worden overridden in tests via app.dependency_overrides.
+
+    Volgorde:
+      1. Probeer Ollama (lokaal, privé)
+      2. Fallback naar OpenAI als Ollama down of niet geconfigureerd
+
+    Raises HTTP 503 als geen enkele provider beschikbaar is.
+    """
+    from ollama.client import OllamaClient
+
+    ollama_available = False
+    ollama_client = None
+    if settings.ollama_base_url:
+        try:
+            ollama_client = OllamaClient(base_url=settings.ollama_base_url)
+            health = await ollama_client.health()
+            ollama_available = health.get("status") == "ok"
+        except Exception:
+            ollama_available = False
+
+    try:
+        choice = select_provider(
+            openai_api_key=settings.openai_api_key,
+            ollama_client=ollama_client,
+            ollama_available=ollama_available,
+            data_sensitive=True,
+            client_plan=ClientPlan.PRO,
+        )
+        logger.debug("LLM provider: %s (%s)", choice.provider_name, choice.reason)
+        return choice.provider
+    except LLMProviderError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"error": str(exc), "code": "OPENAI_NOT_CONFIGURED"},
+        ) from exc
+
+
+# Type alias voor gebruik in endpoints
+LLMProvider = Annotated[BaseLLMProvider, Depends(get_llm_provider)]
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
-
-def _get_openai_client(settings: Settings) -> AsyncOpenAI:
-    if not settings.openai_api_key:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={"error": "OpenAI niet geconfigureerd", "code": "OPENAI_NOT_CONFIGURED"},
-        )
-    return AsyncOpenAI(api_key=settings.openai_api_key)
-
 
 def _ensure_conversation(
     supabase: Client,
@@ -114,36 +159,31 @@ def _save_message(
 
 
 async def _stream_completion(
-    client: AsyncOpenAI,
+    provider: BaseLLMProvider,
     messages: list[dict],
     conversation_id: str,
     supabase: Client,
     tenant_id: str,
 ) -> AsyncGenerator[str, None]:
     """
-    Streams GPT-4o response as SSE events.
-    Saves the completed assistant message to the DB after streaming.
+    Streams LLM response as SSE events via BaseLLMProvider (1A.9.5).
+    Saves the completed assistant response to the DB after streaming.
     """
     full_response: list[str] = []
 
+    completion_messages = [
+        CompletionMessage(role=m["role"], content=m["content"]) for m in messages
+    ]
+
     try:
-        stream = await client.chat.completions.create(
-            model="gpt-4o",
-            messages=messages,  # type: ignore[arg-type]
-            stream=True,
-            max_tokens=2048,
-            temperature=0.7,
-        )
+        stream_gen = await provider.stream(completion_messages, temperature=0.7)
+        async for chunk in stream_gen:
+            full_response.append(chunk)
+            payload = json.dumps({"type": "chunk", "content": chunk})
+            yield f"data: {payload}\n\n"
 
-        async for chunk in stream:
-            delta = chunk.choices[0].delta if chunk.choices else None
-            if delta and delta.content:
-                full_response.append(delta.content)
-                payload = json.dumps({"type": "chunk", "content": delta.content})
-                yield f"data: {payload}\n\n"
-
-    except OpenAIError as exc:
-        logger.error("OpenAI stream error: %s", exc)
+    except LLMProviderError as exc:
+        logger.error("LLM stream error (%s): %s", exc.provider, exc)
         yield f"data: {json.dumps({'type': 'error', 'message': 'AI service fout'})}\n\n"
         return
 
@@ -166,19 +206,19 @@ async def _stream_completion(
 async def chat_completions(
     body: ChatRequest,
     ctx: CurrentTenant,
-    settings: Annotated[Settings, Depends(get_settings)],
+    provider: LLMProvider,
     supabase: Annotated[Client, Depends(get_supabase)],
 ) -> StreamingResponse:
     """
-    Send a message and receive a streaming GPT-4o response.
+    Send a message and receive a streaming LLM response (SSE).
 
     - Creates a new conversation if conversation_id is omitted.
     - Persists both the user message and assistant response.
     - Returns Server-Sent Events (text/event-stream).
+    - Provider selected by get_llm_provider(): Ollama (local) → OpenAI (fallback).
+    - query_mode: 'documenten' | 'klant_systemen' | 'beide' (WBS 1A.10.1)
     - Requires active or trialing subscription (enforced by CurrentTenant).
     """
-    openai_client = _get_openai_client(settings)
-
     # 1. Resolve or create conversation
     conversation_id = _ensure_conversation(
         supabase, ctx, body.conversation_id, body.message
@@ -191,10 +231,10 @@ async def chat_completions(
     history = _load_context(supabase, conversation_id)
     messages: list[dict] = [{"role": "system", "content": _SYSTEM_PROMPT}] + history
 
-    # 4. Stream GPT-4o response
+    # 4. Stream LLM response
     return StreamingResponse(
         _stream_completion(
-            openai_client, messages, conversation_id, supabase, ctx.tenant_id
+            provider, messages, conversation_id, supabase, ctx.tenant_id
         ),
         media_type="text/event-stream",
         headers={

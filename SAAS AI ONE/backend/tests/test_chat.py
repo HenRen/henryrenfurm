@@ -1,9 +1,14 @@
 """
 Tests voor WBS 1.2.1 — POST /api/v1/chat/completions (SSE streaming).
-OpenAI en Supabase zijn volledig gemockt.
+OpenAI/Ollama en Supabase zijn volledig gemockt.
+
+Vanaf WBS 1A.9.5 gebruikt het endpoint get_llm_provider() als dependency.
+Tests overriden die dependency i.p.v. AsyncOpenAI direct te patchen.
 """
 import json
+from typing import Optional
 from unittest.mock import AsyncMock, MagicMock, patch
+from fastapi import HTTPException, status
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +16,7 @@ from fastapi.testclient import TestClient
 from core.config import Settings, get_settings
 from core.database import get_supabase
 from core.tenant import TenantContext, get_current_tenant
+from api.chat import get_llm_provider
 from main import app
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -108,10 +114,43 @@ def _make_openai_stream(chunks: list[str]) -> _FakeAsyncStream:
     return _FakeAsyncStream(chunks)
 
 
-def _client_with(settings: Settings, supabase: MagicMock) -> TestClient:
+@pytest.fixture(autouse=True)
+def _clear_dependency_overrides():
+    """Ensure app.dependency_overrides is cleared after every test
+    so that auth mocks don't leak into other test modules."""
+    yield
+    app.dependency_overrides.clear()
+
+
+def _make_provider_mock(chunks: list[str]) -> MagicMock:
+    """Returns a BaseLLMProvider mock that streams the given chunks."""
+
+    class _FakeProviderStream:
+        def __init__(self, items: list[str]) -> None:
+            self._items = items
+
+        def __aiter__(self):
+            return self._aiter()
+
+        async def _aiter(self):
+            for item in self._items:
+                yield item
+
+    provider = MagicMock()
+    provider.stream = AsyncMock(return_value=_FakeProviderStream(chunks))
+    return provider
+
+
+def _client_with(
+    settings: Settings,
+    supabase: MagicMock,
+    provider: Optional[MagicMock] = None,
+) -> TestClient:
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_supabase] = lambda: supabase
     app.dependency_overrides[get_current_tenant] = lambda: TENANT_CTX
+    if provider is not None:
+        app.dependency_overrides[get_llm_provider] = lambda: provider
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -130,21 +169,13 @@ class TestChatCompletionsNewConversation:
     def test_creates_conversation_and_streams_response(self) -> None:
         """No conversation_id → new conversation created, chunks streamed."""
         supabase = _make_supabase_mock()
-        client = _client_with(BASE_SETTINGS, supabase)
+        provider = _make_provider_mock(["Hallo", " daar", "!"])
+        client = _client_with(BASE_SETTINGS, supabase, provider=provider)
 
-        stream = _make_openai_stream(["Hallo", " daar", "!"])
-
-        with patch(
-            "api.chat.AsyncOpenAI"
-        ) as mock_cls:
-            mock_instance = AsyncMock()
-            mock_cls.return_value = mock_instance
-            mock_instance.chat.completions.create = AsyncMock(return_value=stream)
-
-            response = client.post(
-                "/api/v1/chat/completions",
-                json={"message": "Hallo assistent"},
-            )
+        response = client.post(
+            "/api/v1/chat/completions",
+            json={"message": "Hallo assistent"},
+        )
 
         assert response.status_code == 200
         assert "text/event-stream" in response.headers["content-type"]
@@ -163,19 +194,13 @@ class TestChatCompletionsExistingConversation:
     def test_uses_existing_conversation(self) -> None:
         """Passing a valid conversation_id reuses the conversation."""
         supabase = _make_supabase_mock()
-        client = _client_with(BASE_SETTINGS, supabase)
+        provider = _make_provider_mock(["OK"])
+        client = _client_with(BASE_SETTINGS, supabase, provider=provider)
 
-        stream = _make_openai_stream(["OK"])
-
-        with patch("api.chat.AsyncOpenAI") as mock_cls:
-            mock_instance = AsyncMock()
-            mock_cls.return_value = mock_instance
-            mock_instance.chat.completions.create = AsyncMock(return_value=stream)
-
-            response = client.post(
-                "/api/v1/chat/completions",
-                json={"message": "Vervolg vraag", "conversation_id": CONV_ID},
-            )
+        response = client.post(
+            "/api/v1/chat/completions",
+            json={"message": "Vervolg vraag", "conversation_id": CONV_ID},
+        )
 
         assert response.status_code == 200
         events = _parse_sse(response.text)
@@ -209,10 +234,20 @@ class TestChatCompletionsNotFound:
 
 class TestChatCompletionsNoOpenAI:
     def test_returns_503_when_openai_not_configured(self) -> None:
-        """Missing OPENAI_API_KEY returns 503 OPENAI_NOT_CONFIGURED."""
+        """get_llm_provider raises 503 when no provider is available."""
         supabase = _make_supabase_mock()
-        client = _client_with(NO_OPENAI_SETTINGS, supabase)
 
+        def _no_provider():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={"error": "Geen provider", "code": "OPENAI_NOT_CONFIGURED"},
+            )
+
+        app.dependency_overrides[get_supabase] = lambda: supabase
+        app.dependency_overrides[get_current_tenant] = lambda: TENANT_CTX
+        app.dependency_overrides[get_llm_provider] = _no_provider
+
+        client = TestClient(app, raise_server_exceptions=False)
         response = client.post(
             "/api/v1/chat/completions",
             json={"message": "Test"},

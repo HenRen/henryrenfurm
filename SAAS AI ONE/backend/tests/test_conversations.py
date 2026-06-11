@@ -42,6 +42,12 @@ MSG_ROWS = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def _clear_dependency_overrides():
+    yield
+    app.dependency_overrides.clear()
+
+
 def _client_with(supabase: MagicMock) -> TestClient:
     app.dependency_overrides[get_settings] = lambda: SETTINGS
     app.dependency_overrides[get_supabase] = lambda: supabase

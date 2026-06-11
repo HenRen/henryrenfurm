@@ -1,11 +1,13 @@
 # WBS 1A.6.5 + 1A.6.6 — RAG-chain voor klant-systemen + hallucination-guard
+# WBS 1A.9.6 — refactor: gebruikt nu BaseLLMProvider interface
 import json
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from supabase import Client
 
 from ollama.client import OllamaClient
+from llm.llm_provider import BaseLLMProvider, CompletionMessage
 from rag.retrieval import RetrievedChunk, retrieve_hybrid
 from rag.reranker import rerank
 
@@ -71,13 +73,14 @@ async def generate_klant_antwoord(
     query: str,
     tenant_id: str,
     supabase: Client,
-    ollama: OllamaClient,
+    ollama: Union[OllamaClient, None] = None,
     llm_model: str = "llama3.2:8b",
     embed_model: str = "nomic-embed-text",
     bron_filter: Optional[str] = None,
     metadata_filter: Optional[dict] = None,
     top_k: int = 10,
     top_n_after_rerank: int = 3,
+    provider: Optional[BaseLLMProvider] = None,
 ) -> RAGResponse:
     """Full RAG pipeline: retrieve → rerank → generate.
 
@@ -87,7 +90,7 @@ async def generate_klant_antwoord(
     4. Generate answer with Ollama LLM
     5. Return structured RAGResponse with answer + source attribution
     """
-    # Step 1: Retrieve
+    # Step 1: Retrieve (altijd via directe Ollama-embed voor vector-search)
     chunks = await retrieve_hybrid(
         query=query,
         tenant_id=tenant_id,
@@ -113,15 +116,22 @@ async def generate_klant_antwoord(
     context = _format_context(top_chunks)
     user_message = f"Brongegevens:\n\n{context}\n\n---\n\nVraag: {query}"
 
-    # Step 4: Generate
-    answer = await ollama.chat(
-        model=llm_model,
-        messages=[
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
-        temperature=0.1,  # low temperature for factual answers
-    )
+    messages = [
+        CompletionMessage(role="system", content=_SYSTEM_PROMPT),
+        CompletionMessage(role="user", content=user_message),
+    ]
+
+    # Step 4: Generate — via provider (1A.9) of direct via Ollama (backward-compat)
+    if provider is not None:
+        answer = await provider.complete(messages, temperature=0.1)
+    elif ollama is not None:
+        answer = await ollama.chat(
+            model=llm_model,
+            messages=[{"role": m.role, "content": m.content} for m in messages],
+            temperature=0.1,
+        )
+    else:
+        raise ValueError("Geef ofwel `provider` of `ollama` op voor generate_klant_antwoord()")
 
     # Step 5: Return
     return RAGResponse(

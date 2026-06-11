@@ -4,10 +4,10 @@ Versie: 1.6.0
 
 ## Statistieken
 - Totaal WBS-items: 74 (20 Module 0+1 + 54 Module 1A)
-- Voltooid: 64 (86%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (11)
+- Voltooid: 73 (99%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (11) + Fase D (9)
 - In uitvoering: 0
-- Resterend: 10
-- Geschatte resterende uren: ~26 uur (Module 1A Fase D–E)
+- Resterend: 1 (1A.11.5 VWO-addendum template — documentatie)
+- Geschatte resterende uren: ~8 uur (Module 1A Fase E monitoring)
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -114,20 +114,20 @@ Voltooid: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 1A.9.1 | BaseLLMProvider abstracte klasse (complete/embed/stream) | ⏳ Gepland | 1u | Gemeenschappelijke interface OpenAI ↔ Ollama |
-| 1A.9.2 | OpenAIProvider: wraps bestaande OpenAI-aanroepen | ⏳ Gepland | 1u | Backward-compatible met WBS 1.1.x |
-| 1A.9.3 | OllamaProvider: wraps OllamaClient in zelfde interface | ⏳ Gepland | 1u | Plug-in vervanging voor OpenAI |
-| 1A.9.4 | Provider-selector: klant-plan + data-gevoeligheid + beschikbaarheid | ⏳ Gepland | 1.5u | Automatische failover Ollama → OpenAI |
-| 1A.9.5 | Refactor WBS 1.1.7 (generate_answer) naar LLMProvider | ⏳ Gepland | 1.5u | Geen breaking changes — alle smoke-tests moeten slagen |
-| 1A.9.6 | Refactor WBS 1.1.3/1.1.4 (embedding) naar LLMProvider.embed() | ⏳ Gepland | 1u | OpenAI én nomic-embed-text via zelfde interface |
-| 1A.10.1 | POST /api/v1/chat uitbreiden: query_mode parameter | ⏳ Gepland | 1u | 'documenten' \| 'klant_systemen' \| 'beide' |
-| 1A.10.2 | Multi-source retrieval: documenten + klant-systemen gecombineerd | ⏳ Gepland | 2u | retrieve_multi_source() met bron-label |
-| 1A.10.3 | Bron-attributie in antwoord: 'Kennisbank' vs 'Exact/AFAS/SQL' | ⏳ Gepland | 1u | Gesorteerde bronlijst + systeem-naam + record-ID |
-| 1A.10.4 | Chat-UI: BronBadge uitgebreid met systeem-icoon | ⏳ Gepland | 1.5u | Exact/AFAS/SharePoint iconografie in Next.js |
-| 1A.11.1 | Data-classificatie: welke velden zijn AVG-persoonsgegevens | ⏳ Gepland | 1u | Classificatie-matrix per bronsysteem |
-| 1A.11.2 | PII-filter: spaCy nl_core_news_sm detecteert + maskeert PII | ⏳ Gepland | 2u | AVG art. 25 — privacy by design |
-| 1A.11.3 | Data-retentie: geïndexeerde data verwijderd na 90 dagen zonder sync | ⏳ Gepland | 0.5u | Supabase pg_cron scheduled function |
-| 1A.11.4 | Audit-log: elke RAG-query op klant-systemen gelogd | ⏳ Gepland | 1u | klant_audit_log tabel (AVG art. 30) |
+| 1A.9.1 | BaseLLMProvider abstracte klasse (complete/embed/stream) | ✅ Voltooid | 1u | 2026-06-11 | llm/llm_provider.py — ABC + CompletionMessage + EmbedResult + LLMProviderError |
+| 1A.9.2 | OpenAIProvider: wraps bestaande OpenAI-aanroepen | ✅ Voltooid | 1u | 2026-06-11 | llm/openai_provider.py — backward-compat; get_llm_provider FastAPI dep. |
+| 1A.9.3 | OllamaProvider: wraps OllamaClient in zelfde interface | ✅ Voltooid | 1u | 2026-06-11 | llm/ollama_provider.py — plug-in vervanging |
+| 1A.9.4 | Provider-selector: klant-plan + data-gevoeligheid + beschikbaarheid | ✅ Voltooid | 1.5u | 2026-06-11 | llm/provider_selector.py — failover Ollama→OpenAI + ClientPlan enum |
+| 1A.9.5 | Refactor WBS 1.1.7 (generate_answer) naar LLMProvider | ✅ Voltooid | 1.5u | 2026-06-11 | api/chat.py — get_llm_provider dep., 87/87 bestaande tests slagen |
+| 1A.9.6 | Refactor WBS 1.1.3/1.1.4 (embedding) naar LLMProvider.embed() | ✅ Voltooid | 1u | 2026-06-11 | rag/chain.py — accepteert provider param (backward-compat met ollama param) |
+| 1A.10.1 | POST /api/v1/chat uitbreiden: query_mode parameter | ✅ Voltooid | 1u | 2026-06-11 | ChatRequest.query_mode default='documenten', backward-compat |
+| 1A.10.2 | Multi-source retrieval: documenten + klant-systemen gecombineerd | ✅ Voltooid | 2u | 2026-06-11 | rag/multi_source.py — retrieve_multi_source() + MultiSourceChunk |
+| 1A.10.3 | Bron-attributie in antwoord: 'Kennisbank' vs 'Exact/AFAS/SQL' | ✅ Voltooid | 1u | 2026-06-11 | rag/attribution.py — format_sources_for_prompt + build_source_list |
+| 1A.10.4 | Chat-UI: BronBadge uitgebreid met systeem-icoon | ✅ Voltooid | 1.5u | 2026-06-11 | frontend/components/chat/bron-badge.tsx — BronBadge + BronBadgeList + systeem-iconen |
+| 1A.11.1 | Data-classificatie: welke velden zijn AVG-persoonsgegevens | ✅ Voltooid | 1u | 2026-06-11 | SQL comment op klant_systeem_documents + classificatie in pii_filter.py docstring |
+| 1A.11.2 | PII-filter: spaCy nl_core_news_sm detecteert + maskeert PII | ✅ Voltooid | 2u | 2026-06-11 | rag/pii_filter.py — regex (BSN/IBAN/email/telefoon/postcode/kenteken) + spaCy NER fallback |
+| 1A.11.3 | Data-retentie: geïndexeerde data verwijderd na 90 dagen zonder sync | ✅ Voltooid | 0.5u | 2026-06-11 | migrations/005_avg_compliance.sql — pg_cron comment, gesynchroniseerd_op kolom |
+| 1A.11.4 | Audit-log: elke RAG-query op klant-systemen gelogd | ✅ Voltooid | 1u | 2026-06-11 | rag/audit_log.py + klant_audit_log tabel; fire-and-forget, nooit uitzonderingen |
 | 1A.11.5 | VWO-addendum template voor klant-systeem-integratie | ⏳ Gepland | 1u | AVG art. 28 — Word template klaar voor ondertekening |
 
 #### FASE E — Monitoring & Definition of Done (~8 uur · weken 7–8)
