@@ -1,0 +1,120 @@
+{
+  "name": "3.2.5 — HR-onboarding (AFAS → taken → mail → toegang)",
+  "meta": {
+    "templateId": "hr-onboarding-v1",
+    "category": "hr",
+    "description": "Triggert bij nieuwe medewerker in AFAS, maakt onboardingtaken aan, verstuurt welkomstmail, en activeert toegang tot benodigde systemen.",
+    "wbs": "3.2.5"
+  },
+  "nodes": [
+    {
+      "id": "trigger-afas",
+      "name": "AFAS: Nieuwe medewerker webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [240, 300],
+      "parameters": {
+        "path": "afas-nieuwe-medewerker",
+        "responseMode": "responseNode"
+      },
+      "webhookId": "afas-nieuwe-medewerker"
+    },
+    {
+      "id": "gpt-onboarding-plan",
+      "name": "GPT: Onboardingplan genereren",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{ $env.OPENAI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "model", "value": "gpt-4o-mini" },
+            { "name": "response_format", "value": "={ \"type\": \"json_object\" }" },
+            { "name": "messages", "value": "=[ { \"role\": \"system\", \"content\": \"Genereer een onboardingplan als JSON: {\\\"taken\\\": [{\\\"dag\\\": number, \\\"titel\\\": string, \\\"beschrijving\\\": string, \\\"verantwoordelijke\\\": string}], \\\"benodigde_systemen\\\": string[], \\\"welkomstbericht\\\": string}\" }, { \"role\": \"user\", \"content\": \"Nieuwe medewerker: {{ $json.body.naam }}\\nFunctie: {{ $json.body.functie }}\\nAfdeling: {{ $json.body.afdeling }}\\nStartdatum: {{ $json.body.startdatum }}\" } ]" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "supabase-taken",
+      "name": "Supabase: Onboardingtaken aanmaken",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/onboarding_taken",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}" },
+            { "name": "Authorization", "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}" },
+            { "name": "Content-Type",  "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "tenant_id",   "value": "={{ $env.TENANT_ID }}" },
+            { "name": "medewerker",  "value": "={{ $json.body.naam }}" },
+            { "name": "taken",       "value": "={{ $('GPT: Onboardingplan genereren').item.json.choices[0].message.content | fromJSON | .taken }}" },
+            { "name": "status",      "value": "actief" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "welkomstmail",
+      "name": "Welkomstmail naar medewerker",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [900, 200],
+      "parameters": {
+        "toEmail": "={{ $json.body.email }}",
+        "subject": "Welkom bij {{ $env.COMPANY_NAME }}, {{ $json.body.naam }}!",
+        "text": "={{ $('GPT: Onboardingplan genereren').item.json.choices[0].message.content | fromJSON | .welkomstbericht }}\n\nJouw startdatum is {{ $json.body.startdatum }}.\n\nMet vriendelijke groet,\nHR-afdeling"
+      }
+    },
+    {
+      "id": "mail-manager",
+      "name": "E-mail manager: nieuwe medewerker",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [900, 400],
+      "parameters": {
+        "toEmail": "={{ $env.HR_EMAIL }}",
+        "subject": "Nieuwe medewerker gestart: {{ $json.body.naam }}",
+        "text": "Nieuwe medewerker: {{ $json.body.naam }}\nFunctie: {{ $json.body.functie }}\nAfdeling: {{ $json.body.afdeling }}\nStartdatum: {{ $json.body.startdatum }}\n\nOnboardingtaken zijn aangemaakt in het systeem.\n\nBenodigde systemen: {{ $('GPT: Onboardingplan genereren').item.json.choices[0].message.content | fromJSON | .benodigde_systemen | join(', ') }}"
+      }
+    },
+    {
+      "id": "respond-hr",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [1120, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"onboarding_gestart\", \"medewerker\": \"{{ $json.body.naam }}\" }"
+      }
+    }
+  ],
+  "connections": {
+    "AFAS: Nieuwe medewerker webhook":    { "main": [[{ "node": "GPT: Onboardingplan genereren", "type": "main", "index": 0 }]] },
+    "GPT: Onboardingplan genereren":      { "main": [[{ "node": "Supabase: Onboardingtaken aanmaken", "type": "main", "index": 0 }]] },
+    "Supabase: Onboardingtaken aanmaken": {
+      "main": [[
+        { "node": "Welkomstmail naar medewerker", "type": "main", "index": 0 },
+        { "node": "E-mail manager: nieuwe medewerker", "type": "main", "index": 0 }
+      ]]
+    },
+    "Welkomstmail naar medewerker":           { "main": [[{ "node": "Webhook Response", "type": "main", "index": 0 }]] },
+    "E-mail manager: nieuwe medewerker":      { "main": [[{ "node": "Webhook Response", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

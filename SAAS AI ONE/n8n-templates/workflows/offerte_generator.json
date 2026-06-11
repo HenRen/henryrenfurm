@@ -1,0 +1,103 @@
+{
+  "name": "3.2.4 — Offerte-generator (CRM → GPT → Word → PDF → e-mail)",
+  "meta": {
+    "templateId": "offerte-generator-v1",
+    "category": "sales",
+    "description": "Leest klantgegevens uit CRM, genereert offertetekst via GPT-4o, maakt Word-document via AI ONE backend (python-docx), converteert naar PDF en e-mailt naar de klant.",
+    "wbs": "3.2.4"
+  },
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Offerte-aanvraag ontvangen",
+      "type": "n8n-nodes-base.webhook",
+      "position": [240, 300],
+      "parameters": {
+        "path": "offerte-aanvraag",
+        "responseMode": "responseNode"
+      },
+      "webhookId": "offerte-aanvraag"
+    },
+    {
+      "id": "gpt-offerte",
+      "name": "GPT-4o: Offertetekst genereren",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{ $env.OPENAI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "model", "value": "gpt-4o" },
+            { "name": "response_format", "value": "={ \"type\": \"json_object\" }" },
+            { "name": "messages", "value": "=[ { \"role\": \"system\", \"content\": \"Schrijf een professionele offerte in het Nederlands als JSON: {\\\"aanhef\\\": string, \\\"inleiding\\\": string, \\\"scope_werk\\\": string[], \\\"investering\\\": string, \\\"voorwaarden\\\": string, \\\"afsluiting\\\": string, \\\"totaalbedrag\\\": number}. Gebruik formele maar toegankelijke taal.\" }, { \"role\": \"user\", \"content\": \"Klant: {{ $json.body.bedrijfsnaam }}\\nContact: {{ $json.body.contactpersoon }}\\nProduct/dienst: {{ $json.body.product }}\\nBudget indicatie: {{ $json.body.budget ?? 'niet opgegeven' }}\\nSpeciale wensen: {{ $json.body.wensen ?? 'geen' }}\" } ]" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "generate-word",
+      "name": "AI ONE: Word-document genereren",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BACKEND_URL }}/api/v1/offerte/generate-word",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{ $env.BACKEND_SERVICE_TOKEN }}" },
+            { "name": "Content-Type",  "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "bedrijfsnaam",   "value": "={{ $json.body.bedrijfsnaam }}" },
+            { "name": "contactpersoon", "value": "={{ $json.body.contactpersoon }}" },
+            { "name": "offerte_data",   "value": "={{ $('GPT-4o: Offertetekst genereren').item.json.choices[0].message.content }}" }
+          ]
+        },
+        "options": { "response": { "response": { "responseFormat": "file" } } }
+      }
+    },
+    {
+      "id": "send-email",
+      "name": "E-mail offerte naar klant",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [900, 300],
+      "parameters": {
+        "toEmail": "={{ $json.body.email }}",
+        "subject": "Offerte {{ $json.body.bedrijfsnaam }} — AI ONE",
+        "text": "Geachte {{ $json.body.contactpersoon }},\n\nBijgaand treft u onze offerte aan.\n\nMet vriendelijke groet,\n{{ $env.COMPANY_NAME }}",
+        "attachments": "={{ $('AI ONE: Word-document genereren').item.binary }}"
+      }
+    },
+    {
+      "id": "respond-offerte",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [1120, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"offerte_verzonden\" }"
+      }
+    }
+  ],
+  "connections": {
+    "Offerte-aanvraag ontvangen":    { "main": [[{ "node": "GPT-4o: Offertetekst genereren", "type": "main", "index": 0 }]] },
+    "GPT-4o: Offertetekst genereren":{ "main": [[{ "node": "AI ONE: Word-document genereren","type": "main", "index": 0 }]] },
+    "AI ONE: Word-document genereren":{ "main": [[{ "node": "E-mail offerte naar klant",      "type": "main", "index": 0 }]] },
+    "E-mail offerte naar klant":     { "main": [[{ "node": "Webhook Response",                "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

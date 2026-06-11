@@ -1,0 +1,169 @@
+{
+  "name": "3.2.1 — Factuurverwerking (e-mail → OCR → GPT → Exact/AFAS)",
+  "meta": {
+    "templateId": "factuurverwerking-v1",
+    "category": "finance",
+    "description": "Ontvangt facturen per e-mail, voert OCR uit via Azure Document Intelligence, extraheert factuurdata via GPT-4o-mini, en boekt de factuur in Exact Online of AFAS.",
+    "wbs": "3.2.1"
+  },
+  "nodes": [
+    {
+      "id": "trigger-email",
+      "name": "E-mail ontvangen (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "position": [240, 300],
+      "parameters": {
+        "host": "={{ $env.IMAP_HOST }}",
+        "port": 993,
+        "user": "={{ $env.IMAP_USER }}",
+        "password": "={{ $env.IMAP_PASSWORD }}",
+        "mailbox": "INBOX",
+        "allowUnauthorizedCerts": false,
+        "options": { "attachmentsPrefix": "attachment_" }
+      }
+    },
+    {
+      "id": "filter-attachment",
+      "name": "Filter: PDF bijlage aanwezig?",
+      "type": "n8n-nodes-base.if",
+      "position": [460, 300],
+      "parameters": {
+        "conditions": {
+          "string": [{ "value1": "={{ $json.attachments?.length > 0 }}", "value2": "true" }]
+        }
+      }
+    },
+    {
+      "id": "ocr-azure",
+      "name": "3.4.2 — OCR Azure Document Intelligence",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [680, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AZURE_FORM_RECOGNIZER_ENDPOINT }}/formrecognizer/documentModels/prebuilt-invoice:analyze?api-version=2023-07-31",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Ocp-Apim-Subscription-Key", "value": "={{ $env.AZURE_FORM_RECOGNIZER_KEY }}" },
+            { "name": "Content-Type", "value": "application/pdf" }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "binaryData",
+        "inputDataFieldName": "attachment_0"
+      }
+    },
+    {
+      "id": "gpt-extract",
+      "name": "3.4.1 — GPT-4o-mini: Factuurdata extraheren",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [900, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{ $env.OPENAI_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "model", "value": "gpt-4o-mini" },
+            { "name": "response_format", "value": "={ \"type\": \"json_object\" }" },
+            { "name": "messages", "value": "=[ { \"role\": \"system\", \"content\": \"Extraheer factuurgegevens als JSON: {\\\"leverancier\\\": string, \\\"factuurnummer\\\": string, \\\"factuurdatum\\\": string, \\\"vervaldatum\\\": string, \\\"bedrag_excl_btw\\\": number, \\\"btw_bedrag\\\": number, \\\"totaalbedrag\\\": number, \\\"omschrijving\\\": string}\" }, { \"role\": \"user\", \"content\": \"{{ $json.analyzeResult?.content ?? 'Geen OCR-data' }}\" } ]" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "route-erp",
+      "name": "Route: Exact of AFAS?",
+      "type": "n8n-nodes-base.switch",
+      "position": [1120, 200],
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $env.ERP_SYSTEM }}",
+        "rules": {
+          "rules": [
+            { "value2": "exact_online", "output": 0 },
+            { "value2": "afas", "output": 1 }
+          ]
+        },
+        "fallbackOutput": 2
+      }
+    },
+    {
+      "id": "exact-boeken",
+      "name": "Exact Online: Factuur boeken",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1340, 100],
+      "parameters": {
+        "method": "POST",
+        "url": "https://start.exactonline.nl/api/v1/{{ $env.EXACT_DIVISION }}/purchaseentry/PurchaseEntries",
+        "authentication": "oAuth2",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "Supplier", "value": "={{ $json.choices[0].message.content | fromJSON | .leverancier }}" },
+            { "name": "YourRef",  "value": "={{ $json.choices[0].message.content | fromJSON | .factuurnummer }}" },
+            { "name": "AmountDC", "value": "={{ $json.choices[0].message.content | fromJSON | .totaalbedrag }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "afas-boeken",
+      "name": "AFAS: Factuur boeken (REST connector)",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1340, 280],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AFAS_BASE_URL }}/profitservices/connectors/FactuurInkomend",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "AfasToken {{ $env.AFAS_TOKEN }}" }]
+        },
+        "sendBody": true
+      }
+    },
+    {
+      "id": "notify-success",
+      "name": "Notificatie: verwerkt",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [1560, 200],
+      "parameters": {
+        "toEmail": "={{ $env.NOTIFY_EMAIL }}",
+        "subject": "✅ Factuur verwerkt: {{ $json.factuurnummer ?? 'onbekend' }}",
+        "text": "Factuur succesvol geboekt in {{ $env.ERP_SYSTEM }}.\nLeverancier: {{ $json.leverancier }}\nBedrag: € {{ $json.totaalbedrag }}"
+      }
+    }
+  ],
+  "connections": {
+    "E-mail ontvangen (IMAP)": { "main": [[{ "node": "Filter: PDF bijlage aanwezig?", "type": "main", "index": 0 }]] },
+    "Filter: PDF bijlage aanwezig?": {
+      "main": [
+        [{ "node": "3.4.2 — OCR Azure Document Intelligence", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "3.4.2 — OCR Azure Document Intelligence": { "main": [[{ "node": "3.4.1 — GPT-4o-mini: Factuurdata extraheren", "type": "main", "index": 0 }]] },
+    "3.4.1 — GPT-4o-mini: Factuurdata extraheren": { "main": [[{ "node": "Route: Exact of AFAS?", "type": "main", "index": 0 }]] },
+    "Route: Exact of AFAS?": {
+      "main": [
+        [{ "node": "Exact Online: Factuur boeken", "type": "main", "index": 0 }],
+        [{ "node": "AFAS: Factuur boeken (REST connector)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Exact Online: Factuur boeken": { "main": [[{ "node": "Notificatie: verwerkt", "type": "main", "index": 0 }]] },
+    "AFAS: Factuur boeken (REST connector)": { "main": [[{ "node": "Notificatie: verwerkt", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "saveManualExecutions": true, "callerPolicy": "workflowsFromSameOwner" }
+}

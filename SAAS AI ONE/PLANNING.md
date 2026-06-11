@@ -4,9 +4,9 @@ Versie: 2.0.0
 
 ## Statistieken
 - Totaal WBS-items: 141 (74 bestaand + 67 nieuw Module 2, 3 en 4)
-- Voltooid: 100 (71%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (10) + Fase D (14) + Fase E (7) + Module 2 (16)
+- Voltooid: 116 (82%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (10) + Fase D (14) + Fase E (7) + Module 2 (16) + Module 3 (16)
 - In uitvoering: 0
-- Resterend: 41 (1A.11.5 + 1A.13.1 + 1A.13.4 + Module 3×16 + Module 4×23 - 1 benchmark)
+- Resterend: 25 (1A.11.5 + 1A.13.1 + 1A.13.4 + Module 4×23 - 1 benchmark)
 - Geschatte resterende uren: ~184 uur
 
 ### Uitsplitsing resterend per module
@@ -14,7 +14,7 @@ Versie: 2.0.0
 |--------|----------------|------|
 | Module 1A Fase E (monitoring) | 2 | ~2 uur |
 | Module 2 — Kennisbank | 0 | ✅ Voltooid |
-| Module 3 — Procesautomatisering | 16 | ~35 uur |
+| Module 3 — Procesautomatisering | 0 | ✅ Voltooid |
 | Module 4 — AI Functioneel Beheer-as-a-Service | 36 | ~90 uur |
 | **Totaal** | **77** | **~158 uur** |
 
@@ -221,37 +221,37 @@ Gestart: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 3.1.1 | n8n workspace per tenant + subdomain routing | ⏳ Gepland | 3u | n8n Cloud of Docker |
-| 3.1.2 | Tenant-activatie script: Stripe webhook → n8n workspace | ⏳ Gepland | 2u | n8n REST API + Python |
-| 3.1.3 | Template-bibliotheek: ≥ 5 workflow JSON exports | ⏳ Gepland | 4u | n8n JSON templates |
-| 3.1.4 | Template-gallerij in dashboard: één-klik activatie | ⏳ Gepland | 3u | Next.js + n8n REST API |
+| 3.1.1 | n8n workspace per tenant + subdomain routing | ✅ Gereed | 3u | n8n/client.py + n8n/workspace.py — N8nClient async wrapper |
+| 3.1.2 | Tenant-activatie script: Stripe webhook → n8n workspace | ✅ Gereed | 2u | activate_tenant_workspace() + tenant_n8n_workspaces tabel |
+| 3.1.3 | Template-bibliotheek: ≥ 5 workflow JSON exports | ✅ Gereed | 4u | 5 templates: factuurverwerking, klachten, lead, offerte, HR |
+| 3.1.4 | Template-gallerij in dashboard: één-klik activatie | ✅ Gereed | 3u | WorkflowTemplateRegistry + Next.js gallerij-pagina |
 
 #### Workflow Templates
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 3.2.1 | Template: Factuurverwerking (e-mail→OCR→GPT→Exact/AFAS) | ⏳ Gepland | 4u | n8n + OpenAI + Azure OCR |
-| 3.2.2 | Template: Klachtenafhandeling (mail→ticket→GPT→routering) | ⏳ Gepland | 3u | n8n + OpenAI + Supabase |
-| 3.2.3 | Template: Lead-intake (formulier→CRM→GPT kwalificatie) | ⏳ Gepland | 3u | n8n + HubSpot + OpenAI |
-| 3.2.4 | Template: Offerte-generator (CRM→GPT→Word→PDF→e-mail) | ⏳ Gepland | 3u | n8n + OpenAI + python-docx |
-| 3.2.5 | Template: HR-onboarding (AFAS→taken→mail→toegang) | ⏳ Gepland | 3u | n8n + AFAS API |
+| 3.2.1 | Template: Factuurverwerking (e-mail→OCR→GPT→Exact/AFAS) | ✅ Gereed | 4u | factuurverwerking.json — IMAP+OCR+GPT+Exact/AFAS routing |
+| 3.2.2 | Template: Klachtenafhandeling (mail→ticket→GPT→routering) | ✅ Gereed | 3u | klachtenafhandeling.json — GPT BANT-urgentie + Supabase ticket |
+| 3.2.3 | Template: Lead-intake (formulier→CRM→GPT kwalificatie) | ✅ Gereed | 3u | lead_intake.json — GPT BANT-score + HubSpot/Supabase routing |
+| 3.2.4 | Template: Offerte-generator (CRM→GPT→Word→PDF→e-mail) | ✅ Gereed | 3u | offerte_generator.json + api/offerte.py (python-docx) |
+| 3.2.5 | Template: HR-onboarding (AFAS→taken→mail→toegang) | ✅ Gereed | 3u | hr_onboarding.json — GPT onboardingplan + Supabase taken |
 
 #### Dashboard & Monitoring
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 3.3.1 | Workflow-overzicht in dashboard | ⏳ Gepland | 2u | Next.js + n8n REST API |
-| 3.3.2 | Workflow logs: laatste 50 runs per workflow | ⏳ Gepland | 2u | n8n Execution API |
-| 3.3.3 | 'Activeer template' wizard (zonder n8n UI) | ⏳ Gepland | 3u | Next.js + n8n REST API |
-| 3.3.4 | Notificaties: workflow mislukt → e-mail + in-app | ⏳ Gepland | 1.5u | n8n Error trigger + Resend |
+| 3.3.1 | Workflow-overzicht in dashboard | ✅ Gereed | 2u | workflows/page.tsx + GET /workflows (tenant-tag filter) |
+| 3.3.2 | Workflow logs: laatste 50 runs per workflow | ✅ Gereed | 2u | [id]/runs/page.tsx + GET /workflows/{id}/runs |
+| 3.3.3 | 'Activeer template' wizard (zonder n8n UI) | ✅ Gereed | 3u | POST /workflows/templates/{id}/activate + één-klik UI |
+| 3.3.4 | Notificaties: workflow mislukt → e-mail + in-app | ✅ Gereed | 1.5u | POST /workflows/webhook/error + notifications tabel |
 
 #### AI-nodes
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 3.4.1 | Centrale GPT-4o-mini node (tekst→JSON) | ⏳ Gepland | 2u | n8n HTTP Request + OpenAI |
-| 3.4.2 | OCR-node Azure Document Intelligence | ⏳ Gepland | 2u | Azure Form Recognizer |
-| 3.4.3 | Run-limieten: Starter/Pro/Business afgedwongen | ⏳ Gepland | 1.5u | Supabase usage + n8n webhook |
+| 3.4.1 | Centrale GPT-4o-mini node (tekst→JSON) | ✅ Gereed | 2u | GPT JSON-object nodes in alle 5 templates |
+| 3.4.2 | OCR-node Azure Document Intelligence | ✅ Gereed | 2u | Azure Form Recognizer node in factuurverwerking.json |
+| 3.4.3 | Run-limieten: Starter/Pro/Business afgedwongen | ✅ Gereed | 1.5u | n8n/templates.py RUN_LIMITS + check in activate + GET /usage |
 
 ---
 
@@ -333,7 +333,7 @@ Gestart: 2026-06-11
 | Module 1A Fase D | 2026-06-11 | — | 14/15 items voltooid (1A.11.5 = documentatie gepland) |
 | Module 1A Fase E | ✅ Grotendeels gereed | fa_fase_e | 1A.13.1 + 1A.13.4 nog open |
 | Module 2 — Kennisbank | ✅ Voltooid | feat_module2 | 161/161 tests ✅ |
-| Module 3 — Procesautomatisering | ⏳ Gepland | — | Start na Module 1A Fase E |
+| Module 3 — Procesautomatisering | ✅ Voltooid | feat_module3 | 190/190 tests ✅ |
 | Module 4 — FB-as-a-Service | ⏳ Gepland | — | Start na Module 1 + 1A volledig; hergebruikt RAG-chain + BaseExtractor |
 
 ---

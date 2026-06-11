@@ -1,0 +1,156 @@
+{
+  "name": "3.2.2 — Klachtenafhandeling (mail → ticket → GPT → routering)",
+  "meta": {
+    "templateId": "klachtenafhandeling-v1",
+    "category": "customer-service",
+    "description": "Ontvangt klachten per e-mail, classificeert urgentie en categorie via GPT-4o-mini, maakt ticket aan in Supabase, en routeert naar het juiste team.",
+    "wbs": "3.2.2"
+  },
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Klacht ontvangen (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "position": [240, 300],
+      "parameters": {
+        "path": "klacht-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "klacht-intake"
+    },
+    {
+      "id": "gpt-classify",
+      "name": "GPT: Klacht classificeren",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "Bearer {{ $env.OPENAI_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "model", "value": "gpt-4o-mini" },
+            { "name": "response_format", "value": "={ \"type\": \"json_object\" }" },
+            { "name": "messages", "value": "=[ { \"role\": \"system\", \"content\": \"Classificeer deze klacht als JSON: {\\\"urgentie\\\": \\\"hoog|midden|laag\\\", \\\"categorie\\\": \\\"product|levering|factuur|service|overig\\\", \\\"samenvatting\\\": string, \\\"sentiment_score\\\": number (-1 tot 1), \\\"aanbevolen_team\\\": string}\" }, { \"role\": \"user\", \"content\": \"={{ $json.body.bericht ?? $json.body.message ?? '' }}\" } ]" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "supabase-ticket",
+      "name": "Supabase: Ticket aanmaken",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/klacht_tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey",        "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}" },
+            { "name": "Authorization", "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}" },
+            { "name": "Content-Type",  "value": "application/json" },
+            { "name": "Prefer",        "value": "return=representation" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "tenant_id",   "value": "={{ $env.TENANT_ID }}" },
+            { "name": "inzender",    "value": "={{ $json.body.email ?? 'onbekend' }}" },
+            { "name": "bericht",     "value": "={{ $json.body.bericht ?? $json.body.message }}" },
+            { "name": "urgentie",    "value": "={{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .urgentie }}" },
+            { "name": "categorie",   "value": "={{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .categorie }}" },
+            { "name": "samenvatting","value": "={{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .samenvatting }}" },
+            { "name": "status",      "value": "nieuw" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "route-urgentie",
+      "name": "Route op urgentie",
+      "type": "n8n-nodes-base.switch",
+      "position": [900, 300],
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .urgentie }}",
+        "rules": {
+          "rules": [
+            { "value2": "hoog",   "output": 0 },
+            { "value2": "midden", "output": 1 },
+            { "value2": "laag",   "output": 2 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mail-hoog",
+      "name": "E-mail: Hoge urgentie → Manager",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [1120, 180],
+      "parameters": {
+        "toEmail": "={{ $env.MANAGER_EMAIL }}",
+        "subject": "🚨 Urgente klacht: {{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .categorie }}",
+        "text": "Urgente klacht ontvangen:\n\n{{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .samenvatting }}\n\nAfzender: {{ $json.body.email }}"
+      }
+    },
+    {
+      "id": "mail-midden",
+      "name": "E-mail: Midden urgentie → Team",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [1120, 300],
+      "parameters": {
+        "toEmail": "={{ $env.TEAM_EMAIL }}",
+        "subject": "📋 Klacht ontvangen: {{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .categorie }}",
+        "text": "Nieuwe klacht:\n\n{{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .samenvatting }}"
+      }
+    },
+    {
+      "id": "auto-reply",
+      "name": "Auto-reply naar klant",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [1120, 420],
+      "parameters": {
+        "toEmail": "={{ $json.body.email }}",
+        "subject": "Uw klacht is ontvangen",
+        "text": "Geachte klant,\n\nWij hebben uw klacht ontvangen en nemen deze in behandeling.\nVerwachte reactietijd: {{ $('GPT: Klacht classificeren').item.json.choices[0].message.content | fromJSON | .urgentie === 'hoog' ? '24 uur' : '3 werkdagen' }}.\n\nMet vriendelijke groet,\nKlantenservice"
+      }
+    },
+    {
+      "id": "respond",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [1340, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ontvangen\", \"ticket_id\": \"{{ $('Supabase: Ticket aanmaken').item.json[0].id }}\" }"
+      }
+    }
+  ],
+  "connections": {
+    "Klacht ontvangen (Webhook)": { "main": [[{ "node": "GPT: Klacht classificeren", "type": "main", "index": 0 }]] },
+    "GPT: Klacht classificeren": { "main": [[{ "node": "Supabase: Ticket aanmaken", "type": "main", "index": 0 }]] },
+    "Supabase: Ticket aanmaken": { "main": [[{ "node": "Route op urgentie", "type": "main", "index": 0 }]] },
+    "Route op urgentie": {
+      "main": [
+        [{ "node": "E-mail: Hoge urgentie → Manager", "type": "main", "index": 0 }],
+        [{ "node": "E-mail: Midden urgentie → Team",  "type": "main", "index": 0 }],
+        [{ "node": "Auto-reply naar klant",           "type": "main", "index": 0 }]
+      ]
+    },
+    "E-mail: Hoge urgentie → Manager": { "main": [[{ "node": "Webhook Response", "type": "main", "index": 0 }]] },
+    "E-mail: Midden urgentie → Team":  { "main": [[{ "node": "Webhook Response", "type": "main", "index": 0 }]] },
+    "Auto-reply naar klant":           { "main": [[{ "node": "Webhook Response", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
