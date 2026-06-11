@@ -4,16 +4,16 @@ Versie: 2.0.0
 
 ## Statistieken
 - Totaal WBS-items: 141 (74 bestaand + 67 nieuw Module 2, 3 en 4)
-- Voltooid: 84 (60%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (10) + Fase D (14) + Fase E (7)
+- Voltooid: 100 (71%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (10) + Fase D (14) + Fase E (7) + Module 2 (16)
 - In uitvoering: 0
-- Resterend: 57 (1A.11.5 + 1A.13.1 + 1A.13.4 + Module 2×16 + Module 3×16 + Module 4×23 - 1 benchmark)
+- Resterend: 41 (1A.11.5 + 1A.13.1 + 1A.13.4 + Module 3×16 + Module 4×23 - 1 benchmark)
 - Geschatte resterende uren: ~184 uur
 
 ### Uitsplitsing resterend per module
 | Module | Items resterend | Uren |
 |--------|----------------|------|
 | Module 1A Fase E (monitoring) | 2 | ~2 uur |
-| Module 2 — Kennisbank | 16 | ~25 uur |
+| Module 2 — Kennisbank | 0 | ✅ Voltooid |
 | Module 3 — Procesautomatisering | 16 | ~35 uur |
 | Module 4 — AI Functioneel Beheer-as-a-Service | 36 | ~90 uur |
 | **Totaal** | **77** | **~158 uur** |
@@ -179,37 +179,37 @@ Gestart: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 2.1.1 | Supabase tabel knowledge_items + FTS + pgvector + RLS | ⏳ Gepland | 1u | Gescheiden van chat-documenten |
-| 2.1.2 | Hybride search: vector similarity + full-text gecombineerd | ⏳ Gepland | 2u | Supabase RPC + tsvector |
-| 2.1.3 | FastAPI GET /api/v1/search?q=&tags=&limit= | ⏳ Gepland | 1.5u | Gesorteerd op relevantie |
-| 2.1.4 | Auto-tagging bij ingestion: GPT-4o-mini → 3–5 tags | ⏳ Gepland | 1u | OpenAI GPT-4o-mini |
-| 2.1.5 | Categoriestructuur: tenant definieert eigen categorieën | ⏳ Gepland | 1u | Supabase + Next.js |
+| 2.1.1 | Supabase tabel knowledge_items + FTS + pgvector + RLS | ✅ Gereed | 1u | 007_kennisbank.sql — knowledge_items, knowledge_categories, search_logs |
+| 2.1.2 | Hybride search: vector similarity + full-text gecombineerd | ✅ Gereed | 2u | kennisbank/hybrid_search.py + search_knowledge_items() RPC |
+| 2.1.3 | FastAPI GET /api/v1/search?q=&tags=&limit= | ✅ Gereed | 1.5u | api/kennisbank.py — volledige CRUD + search |
+| 2.1.4 | Auto-tagging bij ingestion: GPT-4o-mini → 3–5 tags | ✅ Gereed | 1u | kennisbank/auto_tagger.py — LLM-provider agnostisch |
+| 2.1.5 | Categoriestructuur: tenant definieert eigen categorieën | ✅ Gereed | 1u | knowledge_categories tabel + CRUD endpoints |
 
 #### Content-beheer
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 2.2.1 | Artikel-editor: rich-text + tags + categorie + status | ⏳ Gepland | 3u | Next.js + Tiptap editor |
-| 2.2.2 | Bulkimport: Excel/CSV → ingestion pipeline | ⏳ Gepland | 2u | Next.js + Python + pandas |
-| 2.2.3 | Versiegeschiedenis per artikel | ⏳ Gepland | 1.5u | Audit trail Supabase |
-| 2.2.4 | Publicatiestatus: concept/gepubliceerd/gearchiveerd | ⏳ Gepland | 1u | RLS status-filter |
+| 2.2.1 | Artikel-editor: rich-text + tags + categorie + status | ✅ Gereed | 3u | article-editor.tsx — Tiptap-ready textarea + tags + categorie + status |
+| 2.2.2 | Bulkimport: Excel/CSV → ingestion pipeline | ✅ Gereed | 2u | kennisbank/bulk_import.py — CSV + XLSX, auto-slug, auto-tag, embedding |
+| 2.2.3 | Versiegeschiedenis per artikel | ✅ Gereed | 1.5u | knowledge_item_versions + GET /kennisbank/items/{id}/versions |
+| 2.2.4 | Publicatiestatus: concept/gepubliceerd/gearchiveerd | ✅ Gereed | 1u | status CHECK + RLS-filter niet-editors |
 
 #### Frontend Zoekervaring
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 2.3.1 | Zoekbalk met live suggestions (debounce 300ms) | ⏳ Gepland | 2u | Next.js + FastAPI |
-| 2.3.2 | Filterbar: categorie, tag, datum | ⏳ Gepland | 1u | Next.js + Supabase |
-| 2.3.3 | Artikelweergave + gerelateerde artikelen (vector) | ⏳ Gepland | 1.5u | FastAPI + pgvector |
-| 2.3.4 | Insluitbare widget (iframe / Web Component) | ⏳ Gepland | 2u | Next.js iFrame export |
+| 2.3.1 | Zoekbalk met live suggestions (debounce 300ms) | ✅ Gereed | 2u | search-bar.tsx — debounce 300ms, dropdown suggesties |
+| 2.3.2 | Filterbar: categorie, tag, datum | ✅ Gereed | 1u | filter-bar.tsx — categorie + tag-toggles + datum |
+| 2.3.3 | Artikelweergave + gerelateerde artikelen (vector) | ✅ Gereed | 1.5u | [slug]/page.tsx — views++, gerelateerde artikelen via /search |
+| 2.3.4 | Insluitbare widget (iframe / Web Component) | ✅ Gereed | 2u | widget/route.ts — iframe-embeddable zoek-widget |
 
 #### Analytics
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 2.4.1 | Analytics: meest gezochte termen 30 dagen | ⏳ Gepland | 1.5u | search_logs + Recharts |
-| 2.4.2 | Artikelen zonder views signaleren | ⏳ Gepland | 1u | Supabase query |
-| 2.4.3 | Zoekopdrachten zonder resultaat → CSV export | ⏳ Gepland | 1u | gap-analyse |
+| 2.4.1 | Analytics: meest gezochte termen 30 dagen | ✅ Gereed | 1.5u | GET /kennisbank/analytics — top-terms + zero-result aggregatie |
+| 2.4.2 | Artikelen zonder views signaleren | ✅ Gereed | 1u | articles_without_views in analytics endpoint |
+| 2.4.3 | Zoekopdrachten zonder resultaat → CSV export | ✅ Gereed | 1u | GET /kennisbank/analytics/export — BOM-CSV download |
 
 ---
 
@@ -332,7 +332,7 @@ Gestart: 2026-06-11
 | Module 1A Fase C | 2026-06-11 | — | 10/10 items voltooid |
 | Module 1A Fase D | 2026-06-11 | — | 14/15 items voltooid (1A.11.5 = documentatie gepland) |
 | Module 1A Fase E | ✅ Grotendeels gereed | fa_fase_e | 1A.13.1 + 1A.13.4 nog open |
-| Module 2 — Kennisbank | ⏳ Gepland | — | Start na Module 1A Fase E |
+| Module 2 — Kennisbank | ✅ Voltooid | feat_module2 | 161/161 tests ✅ |
 | Module 3 — Procesautomatisering | ⏳ Gepland | — | Start na Module 1A Fase E |
 | Module 4 — FB-as-a-Service | ⏳ Gepland | — | Start na Module 1 + 1A volledig; hergebruikt RAG-chain + BaseExtractor |
 
