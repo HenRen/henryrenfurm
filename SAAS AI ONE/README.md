@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 73% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 80% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -45,7 +45,9 @@ AI ONE/
 │   │   ├── supabase/         # browser + server + middleware clients
 │   │   ├── types/            # database.ts — TypeScript types
 │   │   └── utils/            # slug.ts
-│   └── middleware.ts         # auth session refresh + route guards
+│   ├── middleware.ts         # auth session refresh + route guards
+│   ├── next.config.mjs      # ✅ poweredByHeader: false, backend proxy, image domains
+│   └── vercel.json          # ✅ security headers, cache headers
 ├── backend/               # ✅ FastAPI Python 3.11 — fundament klaar
 │   ├── main.py            # FastAPI app + CORS middleware
 │   ├── api/
@@ -69,7 +71,8 @@ AI ONE/
 │   ├── seed.sql           # ✅ Testdata voor development
 │   └── README.md          # ✅ Instructies voor migraties
 ├── n8n-templates/         # n8n workflow exports — nog leeg
-├── docs/                  # Aanvullende documentatie
+├── docs/
+│   └── deployment.md      # ✅ Vercel + Railway deploy checklist
 ├── .env.example           # ✅ Aanwezig
 ├── docker-compose.yml     # ✅ Aanwezig
 ├── PLANNING.md            # ✅ Voortgangsdocument
@@ -196,9 +199,10 @@ Events: checkout.session.completed, customer.subscription.*, invoice.payment_fai
 - **[WBS 0.4.1]** Stripe checkout: `POST /api/v1/billing/checkout` (customer aanmaken + sessie), `apiFetch` client wrapper, `/dashboard/upgrade` pricing pagina, `UpgradeButton`, success/cancel pages, 5 pytest tests.
 - **[WBS 0.4.2]** Stripe webhook: `POST /api/v1/billing/webhook` — Stripe-Signature verificatie, 4 event types afgehandeld (`checkout.session.completed`, `subscription.updated/deleted`, `invoice.payment_failed`), customer-lookup fallback, 9 pytest tests (25 totaal groen).
 - **[WBS 0.4.3]** Subscription gating: `isSubscriptionActive()` helper, `<UpgradePrompt>` component, `<SubscriptionGate>` Server Component wrapper. Sidebar badge verbeterd (linkt naar upgrade als inactief). Dashboard toont waarschuwingskaart bij ontbrekend abonnement. TypeScript 0 errors.
+- **[WBS 0.5.1]** Vercel deployment: `vercel.json` (security headers, cache headers), `next.config.mjs` (`poweredByHeader: false`, backend proxy rewrite via `rewrites()`), upgrade naar **Next.js 15 + React 19**, `next build` slaagt, `docs/deployment.md` stap-voor-stap checklist.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.5.1]** Vercel deployment configuratie (vercel.json)
+- **[WBS 0.5.2]** Railway/Render backend deployment configuratie
 - **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
 - **[WBS 0.5.1]** Vercel deployment configuratie
 

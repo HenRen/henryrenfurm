@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 21:00
-Versie: 0.4.3
+Laatste update: 2026-06-11 22:00
+Versie: 0.5.1
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 11 (73%)
+- Voltooid: 12 (80%)
 - In uitvoering: 0
-- Resterend: 4
-- Geschatte resterende uren: ~50
+- Resterend: 3
+- Geschatte resterende uren: ~40
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -32,7 +32,7 @@ Verwachte afronding: TBD
 | 0.4.1 | Stripe checkout: subscription aanmaken | ✅ Voltooid | 1.5u | 2026-06-11 | POST /api/v1/billing/checkout, Stripe customer aanmaken, pricing pagina, UpgradeButton, success/cancel pages, 16 tests groen |
 | 0.4.2 | Stripe webhook: status updaten in Supabase | ✅ Voltooid | 1u | 2026-06-11 | POST /api/v1/billing/webhook, Stripe sig. verificatie, 4 event types, customer lookup fallback, 9 tests (25 totaal groen) |
 | 0.4.3 | Subscription gating: toegang op basis van stripe_status | ✅ Voltooid | 0.5u | 2026-06-11 | isSubscriptionActive(), UpgradePrompt, SubscriptionGate (Server Component), sidebar badge verbeterd, dashboard statuskaart, TS 0 errors |
-| 0.5.1 | Vercel configuratie frontend | ⏳ Gepland | — | — | — |
+| 0.5.1 | Vercel configuratie frontend | ✅ Voltooid | 1u | 2026-06-11 | vercel.json (security headers), next.config.mjs (poweredByHeader: false, backend proxy rewrite), React 19 + Next.js 15 upgrade, next build ✓, docs/deployment.md |
 | 0.5.2 | Railway/Render configuratie backend | ⏳ Gepland | — | — | — |
 
 ### MODULE 1 — Bedrijfsassistent
@@ -64,3 +64,5 @@ Verwachte afronding: TBD
 | 2026-06-11 | n8n voor procesautomatisering | Zapier, Make, zelfgebouwde orchestrator | Self-hostable, gratis voor eigen gebruik, visuele editor |
 | 2026-06-11 | Optional[X] i.p.v. X \| None in Python | X \| None union syntax | Systeem Python is 3.9; union pipe syntax vereist 3.10+. Docker container gebruikt 3.11 |
 | 2026-06-11 | `as never` cast op supabase .update() | @ts-expect-error, gegenereerde types | supabase-js v2 lost .update() parameter op als `never` bij handgeschreven types. Runtime correct. Fix: `supabase gen types typescript` na provisioning Supabase project |
+| 2026-06-11 | Next.js 15 + React 19 upgrade | bij Next.js 14 blijven | `useActionState` is React 19 API — niet beschikbaar in React 18. Next.js 14.2 bundelt React 18. Upgrade noodzakelijk voor productiebuild |
+| 2026-06-11 | next.config.mjs i.p.v. next.config.ts | .ts config | Next.js 14/15 ondersteunt geen TypeScript config-bestand; gebruik .mjs met JSDoc @type annotatie |
