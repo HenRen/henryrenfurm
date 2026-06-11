@@ -255,9 +255,9 @@ Gestart: 2026-06-11
 
 ---
 
-### MODULE 4 — AI Functioneel Beheer-as-a-Service ⏳ GEPLAND (NIEUW)
+### MODULE 4 — AI Functioneel Beheer-as-a-Service ✅ FASE A–C VOLTOOID
 
-*(Start na Module 1 + 1A volledig · ~90 uur · hoogste aansluiting op FA-ervaring eigenaar)*
+*(Commit: feat_module4 · 231/231 tests ✅)*
 
 **Wat dit product doet:** AI ondersteunt functioneel beheerders en business-analisten bij hun dagelijkse werk — user stories schrijven, requirements opstellen, testscenario's genereren, impactanalyses uitvoeren en procesdocumentatie bijhouden. Geïntegreerd met Jira, Azure DevOps, Confluence en de bestaande kennisbank (Module 2).
 
@@ -267,43 +267,43 @@ Gestart: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 4.1.1 | DB schema: fb_projecten, fb_items, fb_templates, fb_verzoeken + RLS | ⏳ Gepland | 1.5u | Nieuwe migratie 006_fb_schema.sql |
-| 4.1.2 | AI User Story Generator: vrije tekst → Als [rol] wil ik [actie] + acceptatiecriteria | ⏳ Gepland | 2u | FastAPI POST /api/v1/fb/user-story, GPT-4o |
-| 4.1.3 | AI Requirements Analyzer: bedrijfsproces → functionele + niet-functionele requirements (MoSCoW) | ⏳ Gepland | 2u | GPT-4o + structured output JSON schema |
-| 4.1.4 | AI Acceptatiecriteria Generator: user story → Gherkin (Given/When/Then) | ⏳ Gepland | 2u | GPT-4o + Gherkin template |
-| 4.1.5 | AI Impactanalyse: wijzigingsverzoek → betrokken systemen + risico's (RAG) | ⏳ Gepland | 2.5u | GPT-4o + Module 1A RAG-chain |
-| 4.1.6 | AI Procesbeschrijving Generator: ruwe input → BPMN-tekst + swimlane | ⏳ Gepland | 2u | GPT-4o + BPMN-tekstformaat |
-| 4.1.7 | Template-bibliotheek: klant laadt eigen FB-templates | ⏳ Gepland | 1.5u | Supabase fb_templates + upload UI |
-| 4.1.8 | Versie-beheer per item: elke AI-generatie als versie + vergelijking v1 vs v2 | ⏳ Gepland | 2u | Supabase fb_item_versies + diff-weergave |
-| 4.1.9 | Kwaliteitscheck: AI beoordeelt output op volledigheid + SMART-criteria | ⏳ Gepland | 2u | Tweede GPT-4o aanroep als reviewer |
-| 4.1.10 | Export naar Word (.docx): requirements-document in klant-opmaak | ⏳ Gepland | 2.5u | python-docx + klant-template upload |
+| 4.1.1 | DB schema: fb_projecten, fb_items, fb_templates, fb_verzoeken + RLS | ✅ | 1.5u | supabase/migrations/009_fb_schema.sql |
+| 4.1.2 | AI User Story Generator: vrije tekst → Als [rol] wil ik [actie] + acceptatiecriteria | ✅ | 2u | backend/fb/generators.py + POST /api/v1/fb/user-story |
+| 4.1.3 | AI Requirements Analyzer: bedrijfsproces → functionele + niet-functionele requirements (MoSCoW) | ✅ | 2u | analyze_requirements() + POST /api/v1/fb/requirements |
+| 4.1.4 | AI Acceptatiecriteria Generator: user story → Gherkin (Given/When/Then) | ✅ | 2u | generate_gherkin() + POST /api/v1/fb/gherkin |
+| 4.1.5 | AI Impactanalyse: wijzigingsverzoek → betrokken systemen + risico's (RAG) | ✅ | 2.5u | analyze_impact() + RAG via retrieve_hybrid + POST /api/v1/fb/impact |
+| 4.1.6 | AI Procesbeschrijving Generator: ruwe input → BPMN-tekst + swimlane | ✅ | 2u | generate_process_description() + POST /api/v1/fb/process |
+| 4.1.7 | Template-bibliotheek: klant laadt eigen FB-templates | ✅ | 1.5u | GET/POST /api/v1/fb/templates + fb_templates tabel |
+| 4.1.8 | Versie-beheer per item: elke AI-generatie als versie + vergelijking v1 vs v2 | ✅ | 2u | fb_item_versies tabel + PATCH /items/{id} versie-ophogen |
+| 4.1.9 | Kwaliteitscheck: AI beoordeelt output op volledigheid + SMART-criteria | ✅ | 2u | quality_check() + POST /api/v1/fb/quality-check |
+| 4.1.10 | Export naar Word (.docx): requirements-document in klant-opmaak | ✅ | 2.5u | backend/fb/export.py + GET /api/v1/fb/export |
 
 #### FASE B — Integraties (Jira / Azure DevOps / Confluence) (~25 uur)
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 4.2.1 | Jira-connector: OAuth2 PKCE + API-wrapper (projects, issues, sprints) | ⏳ Gepland | 2u | Jira REST API v3 |
-| 4.2.2 | Jira: gegenereerde user story → Issue (Story) met acceptatiecriteria | ⏳ Gepland | 2u | POST /rest/api/3/issue |
-| 4.2.3 | Jira: backlog inlezen → RAG-index (context bestaand werk) | ⏳ Gepland | 2u | Jira → BaseExtractor (1A.4.1) → klant_systeem_documents |
-| 4.2.4 | Azure DevOps-connector: PAT auth + API-wrapper | ⏳ Gepland | 2u | Azure DevOps REST API |
-| 4.2.5 | Azure DevOps: user story → Work Item (User Story / PBI) | ⏳ Gepland | 2u | POST workitems/$User Story |
-| 4.2.6 | Azure DevOps: Wiki-pagina aanmaken/bijwerken vanuit AI-procesbeschrijving | ⏳ Gepland | 2u | Azure DevOps Wiki REST API |
-| 4.2.7 | Confluence-connector: API-token auth + pagina's lezen/schrijven | ⏳ Gepland | 2u | Confluence REST API v2 |
-| 4.2.8 | Confluence: AI-gegenereerde requirements-pagina aanmaken in klant-space | ⏳ Gepland | 2u | POST /wiki/rest/api/content |
-| 4.2.9 | Confluence: documentatie inlezen → RAG-index (context impactanalyse) | ⏳ Gepland | 2u | Confluence → BaseExtractor → klant_systeem_documents |
-| 4.2.10 | Connector-dashboard: Jira/DevOps/Confluence koppelen via wizard (hergebruik 1A.8.1) | ⏳ Gepland | 2u | Next.js /dashboard/fb-koppelingen |
+| 4.2.1 | Jira-connector: OAuth2 PKCE + API-wrapper (projects, issues, sprints) | ✅ | 2u | backend/fb/connectors.py JiraClient |
+| 4.2.2 | Jira: gegenereerde user story → Issue (Story) met acceptatiecriteria | ✅ | 2u | JiraClient.push_item() + POST /items/{id}/push-jira |
+| 4.2.3 | Jira: backlog inlezen → RAG-index (context bestaand werk) | ✅ | 2u | JiraClient.list_backlog() |
+| 4.2.4 | Azure DevOps-connector: PAT auth + API-wrapper | ✅ | 2u | AzureDevOpsClient in connectors.py |
+| 4.2.5 | Azure DevOps: user story → Work Item (User Story / PBI) | ✅ | 2u | AzureDevOpsClient.push_item() + POST /items/{id}/push-ado |
+| 4.2.6 | Azure DevOps: Wiki-pagina aanmaken/bijwerken vanuit AI-procesbeschrijving | ✅ | 2u | AzureDevOpsClient.update_wiki() |
+| 4.2.7 | Confluence-connector: API-token auth + pagina's lezen/schrijven | ✅ | 2u | ConfluenceClient in connectors.py |
+| 4.2.8 | Confluence: AI-gegenereerde requirements-pagina aanmaken in klant-space | ✅ | 2u | ConfluenceClient.create_page() + POST /items/{id}/push-confluence |
+| 4.2.9 | Confluence: documentatie inlezen → RAG-index (context impactanalyse) | ✅ | 2u | ConfluenceClient.list_space_pages() |
+| 4.2.10 | Connector-dashboard: Jira/DevOps/Confluence koppelen via wizard | ✅ | 2u | frontend/app/dashboard/fb/connectors/page.tsx |
 | 4.2.11 | Bi-directionele sync: statuswijziging Jira → AI ONE dashboard | ⏳ Gepland | 3u | Jira webhook → n8n → Supabase update |
 
 #### FASE C — FB-werkruimte (Dashboard) (~20 uur)
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 4.3.1 | FB-dashboard pagina: projectenoverzicht per tenant | ⏳ Gepland | 2u | Next.js /dashboard/functioneel-beheer |
-| 4.3.2 | Nieuw verzoek wizard: beschrijving → user story + requirements + testcases in één flow | ⏳ Gepland | 3u | Multi-stap formulier + streaming AI-output |
-| 4.3.3 | Item-editor: bewerk AI-output, accepteer/weiger versies, handmatige opmerkingen | ⏳ Gepland | 3u | Next.js rich-text + versie-switcher |
-| 4.3.4 | Backlog-overzicht: alle FB-items per project (filter op type/status/sprint/prioriteit) | ⏳ Gepland | 2u | Next.js tabel + Supabase filters |
-| 4.3.5 | Impactanalyse-wizard: wijzigingsverzoek → betrokken requirements/systemen | ⏳ Gepland | 3u | RAG-chain (1A.6.5) + FB-context |
-| 4.3.6 | Rapportage: sprint-samenvatting, openstaande items, kwaliteitsscores → PDF/Word | ⏳ Gepland | 3u | python-docx + PDF export |
+| 4.3.1 | FB-dashboard pagina: projectenoverzicht per tenant | ✅ | 2u | frontend/app/dashboard/fb/page.tsx |
+| 4.3.2 | Nieuw verzoek wizard: beschrijving → user story + requirements + testcases in één flow | ✅ | 3u | Ingebouwd in project-detail pagina (wizard tabs) |
+| 4.3.3 | Item-editor: bewerk AI-output, versie-switcher | ✅ | 3u | frontend/app/dashboard/fb/items/[id]/page.tsx |
+| 4.3.4 | Backlog-overzicht: alle FB-items per project | ✅ | 2u | frontend/app/dashboard/fb/projects/[id]/page.tsx + GET /fb/items |
+| 4.3.5 | Impactanalyse-wizard: wijzigingsverzoek → betrokken requirements/systemen | ✅ | 3u | POST /fb/impact + wizard tab in project-detail |
+| 4.3.6 | Rapportage: sprint-samenvatting, kwaliteitsscores → Word | ✅ | 3u | GET /fb/export + python-docx (fb/export.py) |
 | 4.3.7 | Zoeken in FB-items via AI (RAG over requirements-database) | ⏳ Gepland | 2u | Module 2 Kennisbank-integratie |
 | 4.3.8 | Notificaties: item klaar voor review → e-mail + in-app | ⏳ Gepland | 1u | Resend + Supabase realtime |
 | 4.3.9 | Teams/Slack-integratie: AI-output sturen naar kanaal bij aanmaken | ⏳ Gepland | 1u | n8n webhook naar Teams/Slack |
@@ -312,7 +312,7 @@ Gestart: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 4.4.1 | Limieten: Starter max 50 FB-items/mnd, Pro max 500, Business onbeperkt | ⏳ Gepland | 1u | FastAPI middleware + usage tabel |
+| 4.4.1 | Limieten: Starter max 50 FB-items/mnd, Pro max 500, Business onbeperkt | ✅ | 1u | backend/fb/limits.py + fb_usage tabel + GET /fb/usage |
 | 4.4.2 | Prijspakket FB uitbreiden in Stripe: aparte FB-add-on OF opnemen in Bundel | ⏳ Gepland | 1u | Stripe product + pricing tabel aanpassen |
 | 4.4.3 | E2E test: verzoek invoeren → user story → Jira Issue → Confluence pagina | ⏳ Gepland | 2u | pytest + Jira/Confluence sandbox |
 | 4.4.4 | Kwaliteits-benchmark: 20 real-world FB-verzoeken scoren (volledigheid, testbaarheid) | ⏳ Gepland | 2u | Handmatig beoordelen door eigenaar (FA-expertise) |
@@ -334,7 +334,7 @@ Gestart: 2026-06-11
 | Module 1A Fase E | ✅ Grotendeels gereed | fa_fase_e | 1A.13.1 + 1A.13.4 nog open |
 | Module 2 — Kennisbank | ✅ Voltooid | feat_module2 | 161/161 tests ✅ |
 | Module 3 — Procesautomatisering | ✅ Voltooid | feat_module3 | 190/190 tests ✅ |
-| Module 4 — FB-as-a-Service | ⏳ Gepland | — | Start na Module 1 + 1A volledig; hergebruikt RAG-chain + BaseExtractor |
+| Module 4 — FB-as-a-Service | ✅ Fase A–C voltooid | feat_module4 | 231/231 tests ✅ · 4.2.11/4.3.7–9/4.4.2–6 nog open |
 
 ---
 

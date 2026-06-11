@@ -5,6 +5,7 @@ from api.billing import router as billing_router
 from api.kennisbank import router as kennisbank_router
 from api.workflows import router as workflows_router
 from api.offerte import router as offerte_router
+from api.fb import router as fb_router
 from api.chat import router as chat_router
 from api.conversations import router as conversations_router
 from api.health import router as health_router
@@ -28,3 +29,4 @@ api_router.include_router(admin_monitoring_router, prefix="", tags=["Admin"])
 api_router.include_router(kennisbank_router, prefix="", tags=["Kennisbank"])
 api_router.include_router(workflows_router, prefix="", tags=["Workflows"])
 api_router.include_router(offerte_router, prefix="", tags=["Offerte"])
+api_router.include_router(fb_router, prefix="", tags=["FB — Functioneel Beheer"])
