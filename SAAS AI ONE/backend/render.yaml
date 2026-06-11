@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: ai-one-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+
+    # Scale: free tier = 1, paid = adjust as needed
+    numInstances: 1
+
+    # Environment variables — set values in the Render dashboard
+    # or use a Render environment group.
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # The following must be set manually in the Render dashboard:
+      # SUPABASE_URL
+      # SUPABASE_SERVICE_ROLE_KEY
+      # JWT_SECRET
+      # NEXT_PUBLIC_APP_URL
+      # STRIPE_SECRET_KEY
+      # STRIPE_WEBHOOK_SECRET
+      # STRIPE_PRICE_ID_STARTER
+      # STRIPE_PRICE_ID_PRO
+      # OPENAI_API_KEY

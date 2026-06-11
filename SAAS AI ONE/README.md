@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 80% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 87% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -50,13 +50,18 @@ AI ONE/
 │   └── vercel.json          # ✅ security headers, cache headers
 ├── backend/               # ✅ FastAPI Python 3.11 — fundament klaar
 │   ├── main.py            # FastAPI app + CORS middleware
+│   ├── Dockerfile         # ✅ Productie image (gunicorn + uvicorn, non-root)
+│   ├── Dockerfile.dev     # Dev image (uvicorn --reload)
+│   ├── railway.toml       # ✅ Railway deployment config
+│   ├── render.yaml        # ✅ Render deployment config (alternatief)
+│   ├── requirements.txt   # gunicorn toegevoegd
 │   ├── api/
 │   │   ├── router.py      # Centrale API router (/api/v1/)
 │   │   ├── health.py      # GET /api/v1/health
 │   │   ├── billing.py     # POST /api/v1/billing/checkout
 │   │   └── webhook.py     # POST /api/v1/billing/webhook (Stripe events)
 │   ├── core/
-│   │   ├── config.py      # Pydantic settings (env vars)
+│   │   ├── config.py      # Pydantic settings + ALLOWED_ORIGINS_EXTRA
 │   │   ├── auth.py        # JWT validatie + get_current_user dependency
 │   │   ├── database.py    # Supabase service-role client
 │   │   └── tenant.py      # TenantContext + get_current_tenant + CurrentTenant
@@ -200,9 +205,10 @@ Events: checkout.session.completed, customer.subscription.*, invoice.payment_fai
 - **[WBS 0.4.2]** Stripe webhook: `POST /api/v1/billing/webhook` — Stripe-Signature verificatie, 4 event types afgehandeld (`checkout.session.completed`, `subscription.updated/deleted`, `invoice.payment_failed`), customer-lookup fallback, 9 pytest tests (25 totaal groen).
 - **[WBS 0.4.3]** Subscription gating: `isSubscriptionActive()` helper, `<UpgradePrompt>` component, `<SubscriptionGate>` Server Component wrapper. Sidebar badge verbeterd (linkt naar upgrade als inactief). Dashboard toont waarschuwingskaart bij ontbrekend abonnement. TypeScript 0 errors.
 - **[WBS 0.5.1]** Vercel deployment: `vercel.json` (security headers, cache headers), `next.config.mjs` (`poweredByHeader: false`, backend proxy rewrite via `rewrites()`), upgrade naar **Next.js 15 + React 19**, `next build` slaagt, `docs/deployment.md` stap-voor-stap checklist.
+- **[WBS 0.5.2]** Backend deployment: `Dockerfile` (productie, non-root user, gunicorn + uvicorn workers), `.dockerignore`, `railway.toml`, `render.yaml`, `ALLOWED_ORIGINS_EXTRA` env var voor Vercel preview-URLs, `docs/deployment.md` backend-sectie compleet.
 
-### ⏳ Volgende 3 items
-- **[WBS 0.5.2]** Railway/Render backend deployment configuratie
+### ⏳ Volgende stap
+- **Module 0 afronden** — WBS 0.6.x (indien aanwezig) of Module 1 starten
 - **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
 - **[WBS 0.5.1]** Vercel deployment configuratie
 

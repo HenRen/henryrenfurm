@@ -1,4 +1,6 @@
 from functools import lru_cache
+from typing import List
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +27,11 @@ class Settings(BaseSettings):
     environment: str = "development"
     next_public_app_url: str = "http://localhost:3000"
 
+    # Extra CORS origins as a comma-separated string.
+    # Use this to allow Vercel Preview URLs:
+    #   ALLOWED_ORIGINS_EXTRA=https://ai-one-git-main-acme.vercel.app
+    allowed_origins_extra: str = ""
+
     # ── OpenAI (used in Module 1/2) ────────────────────────────
     openai_api_key: str = ""
 
@@ -39,13 +46,18 @@ class Settings(BaseSettings):
         return self.environment == "production"
 
     @property
-    def allowed_origins(self) -> list[str]:
+    def allowed_origins(self) -> List[str]:
         if self.is_production:
-            return [self.next_public_app_url]
-        return [
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-        ]
+            base = [self.next_public_app_url]
+        else:
+            base = [
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+            ]
+        if self.allowed_origins_extra:
+            extras = [o.strip() for o in self.allowed_origins_extra.split(",") if o.strip()]
+            base.extend(extras)
+        return base
 
 
 @lru_cache

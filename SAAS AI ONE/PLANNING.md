@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 22:00
-Versie: 0.5.1
+Laatste update: 2026-06-11 23:00
+Versie: 0.5.2
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 12 (80%)
+- Voltooid: 13 (87%)
 - In uitvoering: 0
-- Resterend: 3
-- Geschatte resterende uren: ~40
+- Resterend: 2
+- Geschatte resterende uren: ~30
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -33,7 +33,7 @@ Verwachte afronding: TBD
 | 0.4.2 | Stripe webhook: status updaten in Supabase | ✅ Voltooid | 1u | 2026-06-11 | POST /api/v1/billing/webhook, Stripe sig. verificatie, 4 event types, customer lookup fallback, 9 tests (25 totaal groen) |
 | 0.4.3 | Subscription gating: toegang op basis van stripe_status | ✅ Voltooid | 0.5u | 2026-06-11 | isSubscriptionActive(), UpgradePrompt, SubscriptionGate (Server Component), sidebar badge verbeterd, dashboard statuskaart, TS 0 errors |
 | 0.5.1 | Vercel configuratie frontend | ✅ Voltooid | 1u | 2026-06-11 | vercel.json (security headers), next.config.mjs (poweredByHeader: false, backend proxy rewrite), React 19 + Next.js 15 upgrade, next build ✓, docs/deployment.md |
-| 0.5.2 | Railway/Render configuratie backend | ⏳ Gepland | — | — | — |
+| 0.5.2 | Railway/Render configuratie backend | ✅ Voltooid | 0.5u | 2026-06-11 | Dockerfile (productie, non-root, gunicorn), .dockerignore, railway.toml, render.yaml, ALLOWED_ORIGINS_EXTRA env var, gunicorn in requirements.txt, docs/deployment.md uitgebreid |
 
 ### MODULE 1 — Bedrijfsassistent
 *(Gepland na goedkeuring Module 0)*
@@ -54,6 +54,7 @@ Verwachte afronding: TBD
 - Supabase project URL en keys nog niet ingevuld (wachten op provisioning)
 - Stripe price IDs nog niet bekend (wachten op Stripe dashboard setup)
 - Backend draait op Python 3.9 (systeem Python) — vereist `Optional[X]` in plaats van `X | None`; dit is gedocumenteerd in ADR tabel
+- Docker daemon niet beschikbaar in lokale omgeving — productie-Dockerfile niet lokaal getest; syntax correct, gebaseerd op werkende Dockerfile.dev
 
 ## Architectuurbeslissingen (ADR)
 

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Development files
+Dockerfile.dev
+.env
+.env.*
+!.env.example
+
+# Test files (not needed in production image)
+tests/
+
+# Misc
+.git/
+.gitignore
+*.md

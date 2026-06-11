@@ -5,7 +5,7 @@
 | Component | Platform | Instructies |
 |-----------|----------|-------------|
 | Frontend (Next.js) | Vercel | Dit document |
-| Backend (FastAPI) | Railway / Render | [backend-deployment.md](backend-deployment.md) — WBS 0.5.2 |
+| Backend (FastAPI) | Railway / Render | Stap 2 in dit document |
 | Database + Auth | Supabase Cloud | Altijd actief als Supabase project aangemaakt is |
 | Betalingen | Stripe | Webhook configureren na frontend deploy |
 
@@ -36,8 +36,63 @@
 
 ## Stap 2 — Backend deployen
 
-Zie [backend-deployment.md](backend-deployment.md) (WBS 0.5.2).
-Na de backend-deploy heb je de backend-URL nodig voor de stap hieronder.
+De FastAPI backend heeft een productie-`Dockerfile` en configuratiebestanden voor
+zowel **Railway** als **Render**. Kies één platform.
+
+### Optie A — Railway (aanbevolen)
+
+Railway detecteert `backend/railway.toml` en bouwt de container automatisch.
+
+1. Ga naar [railway.app](https://railway.app) → **New Project → Deploy from GitHub repo**.
+2. Selecteer de repository, stel de **Root Directory** in op `backend`.
+3. Railway detecteert `railway.toml` en de `Dockerfile` automatisch.
+4. Voeg de environment variabelen toe (zie tabel hieronder).
+5. Na de eerste deploy: kopieer de gegenereerde URL (bijv. `https://ai-one-backend.up.railway.app`).
+
+### Optie B — Render
+
+1. Ga naar [render.com](https://render.com) → **New → Web Service**.
+2. Koppel de GitHub repo, stel **Root Directory** in op `backend`.
+3. Render leest `render.yaml` automatisch.
+4. Voeg de environment variabelen toe (zie tabel hieronder).
+
+### Environment variabelen backend
+
+Stel de volgende variabelen in het platform dashboard in.
+**Nooit** in `render.yaml` of `railway.toml` — die bestanden zitten in Git.
+
+| Variabele | Waarde | Opmerking |
+|-----------|--------|-----------|
+| `SUPABASE_URL` | `https://xxxx.supabase.co` | Uit Supabase project settings |
+| `SUPABASE_SERVICE_ROLE_KEY` | `eyJ...` | Uit Supabase project settings → service_role |
+| `JWT_SECRET` | `...` | Uit Supabase → Settings → API → JWT Secret |
+| `ENVIRONMENT` | `production` | Schakelt Swagger UI uit, activeert productie-CORS |
+| `NEXT_PUBLIC_APP_URL` | `https://jouw-project.vercel.app` | Bepaalt welke origin CORS toestaat |
+| `ALLOWED_ORIGINS_EXTRA` | *(leeg of extra URLs)* | Kommagescheiden extra CORS origins (bijv. preview-URLs) |
+| `STRIPE_SECRET_KEY` | `sk_live_...` | Stripe dashboard → Developers → API keys |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` | Stripe dashboard → Webhooks → Signing secret |
+| `STRIPE_PRICE_ID_STARTER` | `price_...` | Stripe dashboard → Products |
+| `STRIPE_PRICE_ID_PRO` | `price_...` | Stripe dashboard → Products |
+| `OPENAI_API_KEY` | `sk-...` | OpenAI platform |
+| `WEB_CONCURRENCY` | `2` | Aantal Gunicorn workers (2× vCPU-aantal aanbevolen) |
+
+### Lokaal testen van de productie container
+
+```bash
+cd backend
+docker build -t ai-one-backend .
+docker run --rm \
+  -e SUPABASE_URL=https://placeholder.supabase.co \
+  -e SUPABASE_SERVICE_ROLE_KEY=placeholder \
+  -e JWT_SECRET=placeholder \
+  -e ENVIRONMENT=production \
+  -e NEXT_PUBLIC_APP_URL=http://localhost:3000 \
+  -p 8000:8000 \
+  ai-one-backend
+
+# Controleer de health check
+curl http://localhost:8000/api/v1/health
+```
 
 ---
 
