@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
 Laatste update: 2026-06-11
-Versie: 1.4.0
+Versie: 1.5.0
 
 ## Statistieken
-- Totaal WBS-items: 74 (20 voltooid + 54 nieuw in Module 1A)
-- Voltooid: 20 (27%)
+- Totaal WBS-items: 74 (20 Module 0+1 + 54 Module 1A)
+- Voltooid: 34 (46%) — Module 0+1 (20) + Module 1A Fase A (14)
 - In uitvoering: 0
-- Resterend: 54
-- Geschatte resterende uren: ~84 uur (Module 1A)
+- Resterend: 40
+- Geschatte resterende uren: ~72 uur (Module 1A Fase B–E)
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -56,20 +56,20 @@ Voltooid: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 1A.1.1 | Hardware-assessment: minimumvereisten Ollama vaststellen | ⏳ Gepland | 1u | Specificatie-document per klantsegment |
-| 1A.1.2 | Deployment-mode beslisdocument: on-premise vs managed VPS | ⏳ Gepland | 0.5u | Stuurt 1A.1.3–1A.1.5 |
-| 1A.1.3 | Ollama installeren op Ubuntu 22.04 LTS | ⏳ Gepland | 1u | `ollama serve` actief op poort 11434 |
-| 1A.1.4 | Ollama als systemd-service inrichten | ⏳ Gepland | 0.5u | Autostart + restart-on-failure |
-| 1A.1.5 | Firewall-regels: poort 11434 alleen voor eigen backend | ⏳ Gepland | 0.5u | ufw/iptables — verplicht voor klant-data |
-| 1A.2.1 | Model downloaden: llama3.2:8b | ⏳ Gepland | 0.5u | Primair model, NL-capabel, past in 8GB RAM |
-| 1A.2.2 | Model downloaden: nomic-embed-text | ⏳ Gepland | 0.5u | 768-dim embeddings, volledig lokaal |
-| 1A.2.3 | Model downloaden: mistral:7b (fallback) | ⏳ Gepland | 0.5u | Backup voor zwaardere taken |
-| 1A.2.4 | model_manager.py: download/update/verwijder via Python | ⏳ Gepland | 1u | Python + Ollama REST API |
-| 1A.2.5 | Modelfile voor klant-specifieke system prompt | ⏳ Gepland | 1u | Custom model 'klant-assistent' |
-| 1A.3.1 | OllamaClient klasse: wraps Ollama REST API | ⏳ Gepland | 2u | generate(), chat(), embed() — async httpx |
-| 1A.3.2 | Streaming response: SSE van Ollama → FastAPI | ⏳ Gepland | 1u | generate_stream() async generator |
-| 1A.3.3 | Timeout & retry-logica (tenacity) | ⏳ Gepland | 0.5u | max 120s, 3 retries, exponential backoff |
-| 1A.3.4 | Health-check endpoint: GET /api/ollama/health | ⏳ Gepland | 0.5u | model-status + VRAM-gebruik (psutil) |
+| 1A.1.1 | Hardware-assessment: minimumvereisten Ollama vaststellen | ✅ Voltooid | 0.5u | `infra/ollama/setup_ollama.sh` + WBS.md sectie 1A.1 |
+| 1A.1.2 | Deployment-mode beslisdocument: on-premise vs managed VPS | ✅ Voltooid | 0.25u | WBS.md: vergelijkingstabel Ollama vs OpenAI |
+| 1A.1.3 | Ollama installeren op Ubuntu 22.04 LTS | ✅ Voltooid | 0.5u | `infra/ollama/setup_ollama.sh` — volledig install script |
+| 1A.1.4 | Ollama als systemd-service inrichten | ✅ Voltooid | 0.25u | `infra/ollama/ollama.service` systemd unit file |
+| 1A.1.5 | Firewall-regels: poort 11434 alleen voor eigen backend | ✅ Voltooid | 0.25u | ufw-configuratie in setup_ollama.sh (BACKEND_IP env var) |
+| 1A.2.1 | Model downloaden: llama3.2:8b | ✅ Voltooid | 0.25u | `ollama pull llama3.2:8b` in setup_ollama.sh |
+| 1A.2.2 | Model downloaden: nomic-embed-text | ✅ Voltooid | 0.25u | `ollama pull nomic-embed-text` in setup_ollama.sh |
+| 1A.2.3 | Model downloaden: mistral:7b (fallback) | ✅ Voltooid | 0.25u | `ollama pull mistral:7b` in setup_ollama.sh |
+| 1A.2.4 | model_manager.py: download/update/verwijder via Python | ✅ Voltooid | 1u | `backend/ollama/model_manager.py` — CLI + async API |
+| 1A.2.5 | Modelfile voor klant-specifieke system prompt | ✅ Voltooid | 0.5u | `infra/ollama/Modelfile` met NL system prompt template |
+| 1A.3.1 | OllamaClient klasse: wraps Ollama REST API | ✅ Voltooid | 1.5u | `backend/ollama/client.py` — chat(), generate(), embed(), health() |
+| 1A.3.2 | Streaming response: SSE van Ollama → FastAPI | ✅ Voltooid | 0.5u | `generate_stream()` async generator in client.py |
+| 1A.3.3 | Timeout & retry-logica (tenacity) | ✅ Voltooid | 0.25u | tenacity 9.1.2, 3 retries exp. backoff — alle methodes behalve stream |
+| 1A.3.4 | Health-check endpoint: GET /api/ollama/health | ✅ Voltooid | 0.5u | `backend/api/ollama_health.py`, psutil resource stats, 8 pytest-tests groen |
 
 #### FASE B — RAG-systeem voor Klant-systemen (~28 uur · weken 2–5)
 

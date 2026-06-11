@@ -4,13 +4,14 @@ from api.billing import router as billing_router
 from api.chat import router as chat_router
 from api.conversations import router as conversations_router
 from api.health import router as health_router
+from api.ollama_health import router as ollama_health_router
 from api.webhook import router as webhook_router
 
 # Central API router — all routes live under /api/v1/
-# Add new module routers here as they are built.
 api_router = APIRouter(prefix="/api/v1")
 
 api_router.include_router(health_router, tags=["System"])
+api_router.include_router(ollama_health_router, prefix="", tags=["Ollama"])
 api_router.include_router(billing_router, prefix="", tags=["Billing"])
 api_router.include_router(webhook_router, prefix="", tags=["Billing"])
 api_router.include_router(chat_router, prefix="", tags=["Chat"])

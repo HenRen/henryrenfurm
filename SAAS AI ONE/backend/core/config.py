@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     #   ALLOWED_ORIGINS_EXTRA=https://ai-one-git-main-acme.vercel.app
     allowed_origins_extra: str = ""
 
+    # ── Ollama (used in Module 1A) ─────────────────────────────
+    # URL of the Ollama service — defaults to localhost for development
+    ollama_base_url: str = "http://localhost:11434"
+    # Default models
+    ollama_llm_model: str = "llama3.2:8b"
+    ollama_embed_model: str = "nomic-embed-text"
+
     # ── OpenAI (used in Module 1/2) ────────────────────────────
     openai_api_key: str = ""
 

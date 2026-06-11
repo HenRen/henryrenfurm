@@ -1,0 +1,34 @@
+# WBS 1A.1.4 — Ollama systemd service unit
+# Kopieer naar /etc/systemd/system/ollama.service
+# Daarna: systemctl daemon-reload && systemctl enable --now ollama
+[Unit]
+Description=Ollama LLM Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Draai als ollama user (aangemaakt door install.sh)
+User=ollama
+Group=ollama
+
+ExecStart=/usr/local/bin/ollama serve
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ollama
+
+# Resource limieten
+# 16GB RAM minimum — pas aan naar klant-server
+LimitNOFILE=65536
+
+# Bind alleen op localhost — frontend via reverse proxy of directe backend
+Environment="OLLAMA_HOST=127.0.0.1:11434"
+# Uncomment voor GPU-acceleratie (NVIDIA):
+# Environment="CUDA_VISIBLE_DEVICES=0"
+
+[Install]
+WantedBy=multi-user.target
