@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 7% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 13% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -28,7 +28,10 @@ AI ONE/
 ├── frontend/              # Next.js 14 + Tailwind — nog niet gebouwd
 ├── backend/               # FastAPI Python 3.11 — nog niet gebouwd
 ├── supabase/
-│   └── migrations/        # SQL migraties — nog leeg
+│   ├── migrations/
+│   │   └── 001_initial_schema.sql  # ✅ tenants, profiles, RLS, pgvector
+│   ├── seed.sql           # ✅ Testdata voor development
+│   └── README.md          # ✅ Instructies voor migraties
 ├── n8n-templates/         # n8n workflow exports — nog leeg
 ├── docs/                  # Aanvullende documentatie
 ├── .env.example           # ✅ Aanwezig
@@ -92,12 +95,13 @@ docker compose up
 ## Wat is er gebouwd
 
 ### ✅ Voltooid
-- **[WBS 0.1.1]** Repository structuur & project initialisatie: directorystructuur aangemaakt, `.env.example` met alle variabelen, `docker-compose.yml` voor lokale dev omgeving (frontend, backend, n8n), `.gitignore`.
+- **[WBS 0.1.1]** Repository structuur & project initialisatie: directorystructuur, `.env.example`, `docker-compose.yml`, `.gitignore`.
+- **[WBS 0.1.2]** Supabase schema: `tenants` tabel, `profiles` tabel, RLS policies, pgvector extensie, auto-profile trigger na signup. Zie `supabase/migrations/001_initial_schema.sql`.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.1.2]** Supabase setup: schema, tenants tabel, RLS basis
 - **[WBS 0.1.3]** Next.js 14 frontend initialiseren + Tailwind + Supabase client
 - **[WBS 0.2.1]** FastAPI project initialiseren + auth middleware + health endpoint
+- **[WBS 0.2.2]** Multi-tenant middleware: tenant_id extractie uit JWT
 
 ## Roadmap
 

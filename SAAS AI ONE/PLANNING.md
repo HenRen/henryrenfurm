@@ -1,12 +1,12 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 00:00
-Versie: 0.1.1
+Laatste update: 2026-06-11 12:00
+Versie: 0.1.2
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 1 (7%)
+- Voltooid: 2 (13%)
 - In uitvoering: 0
-- Resterend: 14
+- Resterend: 13
 - Geschatte resterende uren: ~70
 
 ## Huidige fase
@@ -22,7 +22,7 @@ Verwachte afronding: TBD
 | WBS-code | Taak | Status | Uren besteed | Datum voltooid | Opmerkingen |
 |----------|------|--------|--------------|----------------|-------------|
 | 0.1.1 | Repository structuur & project initialisatie | ✅ Voltooid | 0.5u | 2026-06-11 | Directorystructuur, .env.example, docker-compose.yml |
-| 0.1.2 | Supabase setup: schema, tenants tabel, RLS basis | ⏳ Gepland | — | — | — |
+| 0.1.2 | Supabase setup: schema, tenants tabel, RLS basis | ✅ Voltooid | 1u | 2026-06-11 | tenants, profiles, RLS, pgvector, auto-profile trigger |
 | 0.1.3 | Next.js 14 frontend initialiseren + Tailwind + Supabase client | ⏳ Gepland | — | — | — |
 | 0.2.1 | FastAPI project initialiseren + auth middleware + health endpoint | ⏳ Gepland | — | — | — |
 | 0.2.2 | Multi-tenant middleware: tenant_id extractie uit JWT | ⏳ Gepland | — | — | — |
