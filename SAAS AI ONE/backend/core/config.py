@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # ── Stripe (used in Module 0.4) ────────────────────────────
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
+    stripe_price_id_starter: str = ""
+    stripe_price_id_pro: str = ""
 
     @property
     def is_production(self) -> bool:

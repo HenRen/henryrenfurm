@@ -1,12 +1,12 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 18:00
-Versie: 0.3.3
+Laatste update: 2026-06-11 19:00
+Versie: 0.4.1
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 8 (53%)
+- Voltooid: 9 (60%)
 - In uitvoering: 0
-- Resterend: 7
+- Resterend: 6
 - Geschatte resterende uren: ~70
 
 ## Huidige fase
@@ -29,7 +29,7 @@ Verwachte afronding: TBD
 | 0.3.1 | Supabase Auth integratie (login/register pagina's) | ✅ Voltooid | 1u | 2026-06-11 | login/register forms, Server Actions, email callback route, check-email pagina, TS clean |
 | 0.3.2 | Onboarding flow: tenant aanmaken na registratie | ✅ Voltooid | 1u | 2026-06-11 | /onboarding page, WorkspaceForm, setupWorkspace Server Action, slug utility, al-onboarded redirect |
 | 0.3.3 | Dashboard layout + protected routes | ✅ Voltooid | 1u | 2026-06-11 | sidebar, header, nav-link (active state), dashboard overview page, getAuthenticatedUser() utility |
-| 0.4.1 | Stripe checkout: subscription aanmaken | ⏳ Gepland | — | — | — |
+| 0.4.1 | Stripe checkout: subscription aanmaken | ✅ Voltooid | 1.5u | 2026-06-11 | POST /api/v1/billing/checkout, Stripe customer aanmaken, pricing pagina, UpgradeButton, success/cancel pages, 16 tests groen |
 | 0.4.2 | Stripe webhook: status updaten in Supabase | ⏳ Gepland | — | — | — |
 | 0.4.3 | Subscription gating: toegang op basis van stripe_status | ⏳ Gepland | — | — | — |
 | 0.5.1 | Vercel configuratie frontend | ⏳ Gepland | — | — | — |

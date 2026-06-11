@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 53% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 60% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -121,6 +121,19 @@ docker compose up
 
 ## API-documentatie
 
+### POST /api/v1/billing/checkout
+**Beschrijving:** Maakt een Stripe Checkout Session aan voor een subscription.
+**Authenticatie:** Bearer JWT (Supabase) — vereist actieve/trialing tenant
+**Request body:**
+```json
+{ "price_id": "price_xxx" }
+```
+**Response:**
+```json
+{ "data": { "checkout_url": "https://checkout.stripe.com/..." }, "meta": { "count": 1 } }
+```
+**Foutcodes:** 400 INVALID\_PRICE\_ID · 401 · 403 SUBSCRIPTION\_INACTIVE · 503 STRIPE\_NOT\_CONFIGURED
+
 ### GET /api/v1/health
 **Beschrijving:** Publieke health check — geen authenticatie vereist.
 **Authenticatie:** Geen
@@ -147,12 +160,13 @@ docker compose up
 - **[WBS 0.2.2]** Multi-tenant middleware: `TenantContext`, `get_current_tenant`, `CurrentTenant` alias, 7 pytest tests.
 - **[WBS 0.3.1]** Auth UI: `/auth/login`, `/auth/register`, `/auth/callback`, `/auth/check-email`. Server Actions + `useActionState`.
 - **[WBS 0.3.2]** Onboarding: `/onboarding` server page, `WorkspaceForm`, `setupWorkspace` Server Action, slug utility.
-- **[WBS 0.3.3]** Dashboard shell: `Sidebar` (navigatie + stripe-status badge), `Header` (avatar + logout), `NavLink` (actieve staat via `usePathname`), `getAuthenticatedUser()` utility, overview pagina met module-kaarten.
+- **[WBS 0.3.3]** Dashboard shell: `Sidebar`, `Header`, `NavLink`, `getAuthenticatedUser()`, overview pagina.
+- **[WBS 0.4.1]** Stripe checkout: `POST /api/v1/billing/checkout` (customer aanmaken + sessie), `apiFetch` client wrapper, `/dashboard/upgrade` pricing pagina, `UpgradeButton`, success/cancel pages, 5 pytest tests.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.4.1]** Stripe checkout: subscription aanmaken
 - **[WBS 0.4.2]** Stripe webhook: subscription status updaten in Supabase
 - **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
+- **[WBS 0.5.1]** Vercel deployment configuratie
 
 ## Roadmap
 
