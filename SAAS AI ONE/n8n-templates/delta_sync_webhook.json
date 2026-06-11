@@ -1,0 +1,64 @@
+{
+  "name": "AI ONE — Delta Sync Webhook (Exact / AFAS)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-one-delta-sync",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook Ontvanger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "ai-one-delta-sync",
+      "notes": "Configureer dit webhook-URL in Exact Online / AFAS als change-notification endpoint"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Detecteer welk bronsysteem de webhook stuurde\nconst body = $input.first().json.body;\nconst headers = $input.first().json.headers;\n\n// Exact Online stuurt een 'Content-type: application/json' met 'Division' header\n// AFAS stuurt een eigen payload-structuur\nlet source_system = 'exact_online';\nif (body?.connector || headers?.['x-afas-connector']) {\n  source_system = 'afas';\n}\n\nreturn [{\n  json: {\n    tenant_id: body.tenant_id || body.AdministrationCode || 'ONBEKEND',\n    source_system,\n    since: new Date(Date.now() - 5 * 60 * 1000).toISOString(), // 5 min geleden\n    raw_payload: body\n  }\n}];"
+      },
+      "name": "Detecteer Bronsysteem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.BACKEND_URL }}/api/v1/sync/webhook",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "tenant_id", "value": "={{ $json.tenant_id }}" },
+            { "name": "source_system", "value": "={{ $json.source_system }}" },
+            { "name": "since", "value": "={{ $json.since }}" }
+          ]
+        },
+        "options": { "timeout": 60000 }
+      },
+      "name": "Trigger Delta Sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"received\": true, \"status\": \"{{ $json.status }}\" }"
+      },
+      "name": "Stuur Bevestiging",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Ontvanger": { "main": [[{ "node": "Detecteer Bronsysteem", "type": "main", "index": 0 }]] },
+    "Detecteer Bronsysteem": { "main": [[{ "node": "Trigger Delta Sync", "type": "main", "index": 0 }]] },
+    "Trigger Delta Sync": { "main": [[{ "node": "Stuur Bevestiging", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "AI ONE" }, { "name": "sync" }, { "name": "webhook" }]
+}

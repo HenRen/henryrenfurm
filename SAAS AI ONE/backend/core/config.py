@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     #   ALLOWED_ORIGINS_EXTRA=https://ai-one-git-main-acme.vercel.app
     allowed_origins_extra: str = ""
 
+    # ── Module 1A: Credential encryption ──────────────────────
+    # Generate: python -c "import os,base64; print(base64.b64encode(os.urandom(32)).decode())"
+    credentials_encryption_key: str = ""
+
     # ── Ollama (used in Module 1A) ─────────────────────────────
     # URL of the Ollama service — defaults to localhost for development
     ollama_base_url: str = "http://localhost:11434"

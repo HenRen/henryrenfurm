@@ -69,6 +69,11 @@ export function Sidebar({ tenant }: SidebarProps) {
               icon={Icons.chat}
             />
             <NavLink
+              href="/dashboard/systemen"
+              label="Systemen"
+              icon={Icons.lightning}
+            />
+            <NavLink
               href="/dashboard/kennisbank"
               label="Kennisbank"
               icon={Icons.book}

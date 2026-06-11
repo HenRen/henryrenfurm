@@ -1,0 +1,92 @@
+{
+  "name": "AI ONE — Dagelijkse Full Sync (02:00)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 2 * * *" }] }
+      },
+      "name": "Dagelijkse Cron (02:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.BACKEND_URL }}/api/v1/systemen",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "name": "Haal Tenants op",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300],
+      "notes": "VERVANG: gebruik een service-account token of aparte tenant-list endpoint"
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "Verwerk Per Tenant",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.BACKEND_URL }}/api/v1/sync/trigger",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "X-Tenant-Id", "value": "={{ $json.tenant_id }}" }
+          ]
+        },
+        "options": { "timeout": 300000 }
+      },
+      "name": "Trigger Full Sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true },
+          "conditions": [{ "leftValue": "={{ $json.status }}", "rightValue": "mislukt", "operator": { "type": "string", "operation": "equals" } }]
+        }
+      },
+      "name": "Controleer Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_FROM_EMAIL }}",
+        "toEmail": "={{ $env.ADMIN_EMAIL }}",
+        "subject": "⚠️ AI ONE Sync mislukt — {{ $json.source_system }}",
+        "text": "Sync mislukt voor tenant {{ $json.tenant_id }}.\n\nDetails:\n{{ JSON.stringify($json, null, 2) }}"
+      },
+      "name": "Stuur Fout-Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [1340, 200],
+      "notes": "Configureer Resend of SMTP credentials in n8n"
+    }
+  ],
+  "connections": {
+    "Dagelijkse Cron (02:00)": { "main": [[{ "node": "Haal Tenants op", "type": "main", "index": 0 }]] },
+    "Haal Tenants op": { "main": [[{ "node": "Verwerk Per Tenant", "type": "main", "index": 0 }]] },
+    "Verwerk Per Tenant": { "main": [[{ "node": "Trigger Full Sync", "type": "main", "index": 0 }]] },
+    "Trigger Full Sync": { "main": [[{ "node": "Controleer Status", "type": "main", "index": 0 }]] },
+    "Controleer Status": { "main": [[{ "node": "Stuur Fout-Alert", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "AI ONE" }, { "name": "sync" }],
+  "_meta": { "instanceId": "ai-one-sync" }
+}

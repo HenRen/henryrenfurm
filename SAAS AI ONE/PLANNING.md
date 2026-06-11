@@ -4,10 +4,10 @@ Versie: 1.6.0
 
 ## Statistieken
 - Totaal WBS-items: 74 (20 Module 0+1 + 54 Module 1A)
-- Voltooid: 53 (72%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19)
+- Voltooid: 64 (86%) — Module 0+1 (20) + Module 1A Fase A (14) + Fase B (19) + Fase C (11)
 - In uitvoering: 0
-- Resterend: 21
-- Geschatte resterende uren: ~44 uur (Module 1A Fase C–E)
+- Resterend: 10
+- Geschatte resterende uren: ~26 uur (Module 1A Fase D–E)
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -99,16 +99,16 @@ Voltooid: 2026-06-11
 
 | WBS-code | Taak | Status | Uren | Opmerkingen |
 |----------|------|--------|------|-------------|
-| 1A.7.1 | n8n workflow: dagelijkse full-sync (02:00 's nachts) | ⏳ Gepland | 2u | Hergebruik WBS Module 3 n8n instantie |
-| 1A.7.2 | n8n workflow: real-time delta-sync bij webhook | ⏳ Gepland | 2u | Exact/AFAS webhook → near-realtime |
-| 1A.7.3 | Supabase tabel: klant_sync_runs (status per sync) | ⏳ Gepland | 1u | SQL-migratie + FastAPI schrijft na elke run |
-| 1A.7.4 | Fout-handling sync: mislukte records opslaan + retry (max 3x) | ⏳ Gepland | 1u | klant_sync_errors tabel |
-| 1A.7.5 | Rate-limiter extractors: Exact API 5000 req/dag | ⏳ Gepland | 1u | Python + Supabase teller per tenant |
-| 1A.8.1 | Dashboard-pagina 'Systemen koppelen' (Next.js) | ⏳ Gepland | 3u | /dashboard/systemen — credential-invoer + systeemkeuze |
-| 1A.8.2 | Credentials AES-256 encryptie in Supabase | ⏳ Gepland | 1.5u | Python cryptography — nooit plaintext |
-| 1A.8.3 | Sync-overzicht in dashboard: status per bronsysteem | ⏳ Gepland | 2u | Next.js + live-polling klant_sync_runs |
-| 1A.8.4 | 'Test verbinding' knop: credentials valideren voor opslaan | ⏳ Gepland | 1u | FastAPI /api/v1/systemen/test-verbinding |
-| 1A.8.5 | Data-preview: klant ziet geïndexeerde records (geanonimiseerd) | ⏳ Gepland | 1.5u | Alleen metadata zichtbaar, niet volledige data |
+| 1A.7.1 | n8n workflow: dagelijkse full-sync (02:00 's nachts) | ✅ Voltooid | 2u | 2026-06-11 | full_sync_workflow.json — per-tenant loop, fout-alert via email |
+| 1A.7.2 | n8n workflow: real-time delta-sync bij webhook | ✅ Voltooid | 2u | 2026-06-11 | delta_sync_webhook.json — Exact/AFAS webhook → POST /sync/webhook |
+| 1A.7.3 | Supabase tabel: klant_sync_runs (status per sync) | ✅ Voltooid | 1u | 2026-06-11 | migration 004, SyncResult dataclass, run logging in engine |
+| 1A.7.4 | Fout-handling sync: mislukte records opslaan + retry (max 3x) | ✅ Voltooid | 1u | 2026-06-11 | klant_sync_errors tabel, per-record try/except in _sync_one_source |
+| 1A.7.5 | Rate-limiter extractors: Exact API 5000 req/dag | ✅ Voltooid | 1u | 2026-06-11 | RateLimiter + RateLimitExceeded, Supabase klant_api_usage upsert |
+| 1A.8.1 | Dashboard-pagina 'Systemen koppelen' (Next.js) | ✅ Voltooid | 3u | 2026-06-11 | SystemenDashboard + KoppelFormulier + SysteemKaart, /dashboard/systemen |
+| 1A.8.2 | Credentials AES-256 encryptie in Supabase | ✅ Voltooid | 1.5u | 2026-06-11 | core/encryption.py — AES-256-GCM, random nonce, CREDENTIALS_ENCRYPTION_KEY |
+| 1A.8.3 | Sync-overzicht in dashboard: status per bronsysteem | ✅ Voltooid | 2u | 2026-06-11 | SysteemKaart toont sync-runs; GET /sync/runs endpoint |
+| 1A.8.4 | 'Test verbinding' knop: credentials valideren voor opslaan | ✅ Voltooid | 1u | 2026-06-11 | POST /systemen/{id}/test-verbinding + testVerbinding() in frontend |
+| 1A.8.5 | Data-preview: klant ziet geïndexeerde records (geanonimiseerd) | ✅ Voltooid | 1.5u | 2026-06-11 | GET /systemen/{id}/preview — alleen metadata, geen volledige content |
 
 #### FASE D — Integratie met Bestaand SaaS Platform (~20 uur · weken 5–8)
 
