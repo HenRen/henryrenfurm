@@ -1,6 +1,6 @@
 /**
- * TypeScript types generated from the Supabase schema (WBS 0.1.2).
- * Keep in sync with supabase/migrations/001_initial_schema.sql.
+ * TypeScript types generated from the Supabase schema.
+ * Keep in sync with supabase/migrations/*.sql.
  *
  * In production, generate these automatically with:
  *   npx supabase gen types typescript --project-id <ref> > lib/types/database.ts
@@ -15,6 +15,7 @@ export type StripeStatus =
   | "inactive";
 
 export type UserRole = "owner" | "admin" | "member";
+export type MessageRole = "user" | "assistant" | "system";
 
 export interface Database {
   public: {
@@ -85,6 +86,60 @@ export interface Database {
           updated_at?: string;
         };
       };
+      conversations: {
+        Relationships: [];
+        Row: {
+          id: string;
+          tenant_id: string;
+          profile_id: string;
+          title: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          tenant_id: string;
+          profile_id: string;
+          title?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          tenant_id?: string;
+          profile_id?: string;
+          title?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      messages: {
+        Relationships: [];
+        Row: {
+          id: string;
+          conversation_id: string;
+          tenant_id: string;
+          role: MessageRole;
+          content: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          conversation_id: string;
+          tenant_id: string;
+          role: MessageRole;
+          content: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          conversation_id?: string;
+          tenant_id?: string;
+          role?: MessageRole;
+          content?: string;
+          created_at?: string;
+        };
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -110,6 +165,13 @@ export type TenantUpdate = Database["public"]["Tables"]["tenants"]["Update"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type ProfileInsert = Database["public"]["Tables"]["profiles"]["Insert"];
 export type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];
+
+export type Conversation = Database["public"]["Tables"]["conversations"]["Row"];
+export type ConversationInsert = Database["public"]["Tables"]["conversations"]["Insert"];
+export type ConversationUpdate = Database["public"]["Tables"]["conversations"]["Update"];
+
+export type Message = Database["public"]["Tables"]["messages"]["Row"];
+export type MessageInsert = Database["public"]["Tables"]["messages"]["Insert"];
 
 // Full user context — profile joined with tenant
 export interface UserContext {

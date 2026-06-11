@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 23:59
-Versie: 0.6.2
+Laatste update: 2026-06-12 00:30
+Versie: 1.1.1
 
 ## Statistieken
-- Totaal WBS-items: 15
-- Voltooid: 15 (100%)
+- Totaal WBS-items: 20
+- Voltooid: 16 (80%)
 - In uitvoering: 0
-- Resterend: 0
-- Geschatte resterende uren: 0
+- Resterend: 4
+- Geschatte resterende uren: ~20
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -38,7 +38,14 @@ Voltooid: 2026-06-11
 | 0.6.2 | Fase 0 afsluiting + production readiness | ✅ Voltooid | 0.25u | 2026-06-11 | docs/production-readiness.md checklist, PLANNING.md fase gesloten, README.md Module 0 = 100% |
 
 ### MODULE 1 — Bedrijfsassistent
-*(Gepland na goedkeuring Module 0)*
+
+| WBS-code | Taak | Status | Uren besteed | Datum voltooid | Opmerkingen |
+|----------|------|--------|--------------|----------------|-------------|
+| 1.1.1 | DB schema: conversations + messages tabellen + RLS | ✅ Voltooid | 0.5u | 2026-06-12 | 002_chat_schema.sql: conversations (tenant+profile FK, updated_at trigger), messages (role check, tenant_id denorm.), 4+3 RLS policies, database.ts uitgebreid, TS 0 errors |
+| 1.2.1 | Backend: POST /api/v1/chat/completions (GPT-4o, SSE streaming) | ⏳ Gepland | — | — | — |
+| 1.2.2 | Backend: conversation CRUD (list / get / delete) | ⏳ Gepland | — | — | — |
+| 1.3.1 | Frontend: chat UI (streaming weergave, invoerveld, SubscriptionGate) | ⏳ Gepland | — | — | — |
+| 1.3.2 | Frontend: gesprekken sidebar (lijst, nieuw gesprek, verwijderen) | ⏳ Gepland | — | — | — |
 
 ### MODULE 2 — Kennisbank
 *(Gepland na goedkeuring Module 0)*
