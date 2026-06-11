@@ -1,12 +1,12 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 17:00
-Versie: 0.3.2
+Laatste update: 2026-06-11 18:00
+Versie: 0.3.3
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 7 (47%)
+- Voltooid: 8 (53%)
 - In uitvoering: 0
-- Resterend: 8
+- Resterend: 7
 - Geschatte resterende uren: ~70
 
 ## Huidige fase
@@ -28,7 +28,7 @@ Verwachte afronding: TBD
 | 0.2.2 | Multi-tenant middleware: tenant_id extractie uit JWT | ✅ Voltooid | 0.5u | 2026-06-11 | TenantContext, get_current_tenant, CurrentTenant alias, 7 pytest tests groen (11 totaal) |
 | 0.3.1 | Supabase Auth integratie (login/register pagina's) | ✅ Voltooid | 1u | 2026-06-11 | login/register forms, Server Actions, email callback route, check-email pagina, TS clean |
 | 0.3.2 | Onboarding flow: tenant aanmaken na registratie | ✅ Voltooid | 1u | 2026-06-11 | /onboarding page, WorkspaceForm, setupWorkspace Server Action, slug utility, al-onboarded redirect |
-| 0.3.3 | Dashboard layout + protected routes | ⏳ Gepland | — | — | — |
+| 0.3.3 | Dashboard layout + protected routes | ✅ Voltooid | 1u | 2026-06-11 | sidebar, header, nav-link (active state), dashboard overview page, getAuthenticatedUser() utility |
 | 0.4.1 | Stripe checkout: subscription aanmaken | ⏳ Gepland | — | — | — |
 | 0.4.2 | Stripe webhook: status updaten in Supabase | ⏳ Gepland | — | — | — |
 | 0.4.3 | Subscription gating: toegang op basis van stripe_status | ⏳ Gepland | — | — | — |

@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 47% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 53% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -27,19 +27,21 @@ AI ONE is een multi-tenant SaaS platform voor bedrijven die AI willen inzetten v
 AI ONE/
 ├── frontend/              # ✅ Next.js 14 + Tailwind — fundament klaar
 │   ├── app/
-│   │   ├── auth/
-│   │   │   ├── login/        # ✅ /auth/login
-│   │   │   ├── register/     # ✅ /auth/register
-│   │   │   ├── callback/     # ✅ email confirmation handler
-│   │   │   └── check-email/  # ✅ post-register wachtpagina
+│   │   ├── auth/             # ✅ login, register, callback, check-email
+│   │   ├── onboarding/       # ✅ werkruimtenaam instellen
+│   │   ├── dashboard/        # ✅ protected shell + overview pagina
 │   │   └── (root)/           # homepage placeholder
 │   ├── components/
-│   │   ├── auth/             # LoginForm, RegisterForm ("use client")
+│   │   ├── auth/             # LoginForm, RegisterForm
+│   │   ├── dashboard/        # Sidebar, Header, NavLink
+│   │   ├── onboarding/       # WorkspaceForm
 │   │   └── ui/               # FormError
 │   ├── lib/
-│   │   ├── actions/auth.ts   # Server Actions: login, register, logout
+│   │   ├── actions/          # auth.ts, onboarding.ts — Server Actions
+│   │   ├── data/             # user-context.ts — getAuthenticatedUser()
 │   │   ├── supabase/         # browser + server + middleware clients
-│   │   └── types/            # database.ts — TypeScript types
+│   │   ├── types/            # database.ts — TypeScript types
+│   │   └── utils/            # slug.ts
 │   └── middleware.ts         # auth session refresh + route guards
 ├── backend/               # ✅ FastAPI Python 3.11 — fundament klaar
 │   ├── main.py            # FastAPI app + CORS middleware
@@ -144,12 +146,13 @@ docker compose up
 - **[WBS 0.2.1]** FastAPI backend: `main.py`, `core/config.py`, `core/auth.py` (JWT dep.), `core/database.py`, `GET /api/v1/health`, 4 pytest tests.
 - **[WBS 0.2.2]** Multi-tenant middleware: `TenantContext`, `get_current_tenant`, `CurrentTenant` alias, 7 pytest tests.
 - **[WBS 0.3.1]** Auth UI: `/auth/login`, `/auth/register`, `/auth/callback`, `/auth/check-email`. Server Actions + `useActionState`.
-- **[WBS 0.3.2]** Onboarding: `/onboarding` server page (al-onboarded → redirect), `WorkspaceForm` client component, `setupWorkspace` Server Action (tenant name + slug update), `lib/utils/slug.ts`.
+- **[WBS 0.3.2]** Onboarding: `/onboarding` server page, `WorkspaceForm`, `setupWorkspace` Server Action, slug utility.
+- **[WBS 0.3.3]** Dashboard shell: `Sidebar` (navigatie + stripe-status badge), `Header` (avatar + logout), `NavLink` (actieve staat via `usePathname`), `getAuthenticatedUser()` utility, overview pagina met module-kaarten.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.3.3]** Dashboard layout + protected routes
 - **[WBS 0.4.1]** Stripe checkout: subscription aanmaken
-- **[WBS 0.4.2]** Stripe webhook: subscription status updaten
+- **[WBS 0.4.2]** Stripe webhook: subscription status updaten in Supabase
+- **[WBS 0.4.3]** Subscription gating: toegang op basis van stripe_status
 
 ## Roadmap
 
