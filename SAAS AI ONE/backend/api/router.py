@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from api.admin_monitoring import router as admin_monitoring_router
 from api.billing import router as billing_router
 from api.chat import router as chat_router
 from api.conversations import router as conversations_router
@@ -20,3 +21,4 @@ api_router.include_router(billing_router, prefix="", tags=["Billing"])
 api_router.include_router(webhook_router, prefix="", tags=["Billing"])
 api_router.include_router(chat_router, prefix="", tags=["Chat"])
 api_router.include_router(conversations_router, prefix="", tags=["Chat"])
+api_router.include_router(admin_monitoring_router, prefix="", tags=["Admin"])

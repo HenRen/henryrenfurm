@@ -1,0 +1,80 @@
+{
+  "name": "1A.12.4 — Ollama Health Alert (e-mail binnen 5 minuten)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "minutes", "minutesInterval": 5 }]
+        }
+      },
+      "name": "Cron: elke 5 minuten",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.BACKEND_URL }}/api/v1/ollama/health",
+        "options": { "timeout": 10000 }
+      },
+      "name": "GET /ollama/health",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 300],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ollama?.status === 'ok' }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Ollama gezond?",
+      "type": "n8n-nodes-base.if",
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@ai-one.nl",
+        "toEmail": "={{ $env.ALERT_EMAIL }}",
+        "subject": "🚨 Ollama DOWN — AI ONE Platform Alert",
+        "text": "Ollama is niet bereikbaar op {{ $env.BACKEND_URL }}.\n\nTijdstip: {{ $now }}\nStatus: {{ $json.ollama?.status ?? 'UNREACHABLE' }}\n\nNeem direct actie:\n1. Controleer of de Ollama server draait: systemctl status ollama\n2. Herstart indien nodig: sudo systemctl restart ollama\n3. Controleer Railway/VM logs\n\nDeze melding wordt elke 5 minuten herhaald zolang Ollama down is.\n\n— AI ONE Monitoring"
+      },
+      "name": "E-mail: Ollama DOWN",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [900, 420]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [{ "name": "status", "value": "OK — geen actie vereist" }]
+        }
+      },
+      "name": "Log: gezond",
+      "type": "n8n-nodes-base.set",
+      "position": [900, 200]
+    }
+  ],
+  "connections": {
+    "Cron: elke 5 minuten": {
+      "main": [[{ "node": "GET /ollama/health", "type": "main", "index": 0 }]]
+    },
+    "GET /ollama/health": {
+      "main": [[{ "node": "Ollama gezond?", "type": "main", "index": 0 }]]
+    },
+    "Ollama gezond?": {
+      "main": [
+        [{ "node": "Log: gezond", "type": "main", "index": 0 }],
+        [{ "node": "E-mail: Ollama DOWN", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateId": "ollama-health-alert-v1",
+    "description": "WBS 1A.12.4 — Controleert Ollama elke 5 minuten. Stuurt e-mail alert als Ollama onbereikbaar is."
+  }
+}
