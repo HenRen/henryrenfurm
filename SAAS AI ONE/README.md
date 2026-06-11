@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 40% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 47% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -143,12 +143,13 @@ docker compose up
 - **[WBS 0.1.3]** Next.js 14 frontend: Tailwind, Supabase browser + server clients, auth middleware, TypeScript database types.
 - **[WBS 0.2.1]** FastAPI backend: `main.py`, `core/config.py`, `core/auth.py` (JWT dep.), `core/database.py`, `GET /api/v1/health`, 4 pytest tests.
 - **[WBS 0.2.2]** Multi-tenant middleware: `TenantContext`, `get_current_tenant`, `CurrentTenant` alias, 7 pytest tests.
-- **[WBS 0.3.1]** Auth UI: `/auth/login`, `/auth/register`, `/auth/callback` (email confirm), `/auth/check-email`. Server Actions voor login/register/logout. `LoginForm` + `RegisterForm` client components met `useActionState`.
+- **[WBS 0.3.1]** Auth UI: `/auth/login`, `/auth/register`, `/auth/callback`, `/auth/check-email`. Server Actions + `useActionState`.
+- **[WBS 0.3.2]** Onboarding: `/onboarding` server page (al-onboarded → redirect), `WorkspaceForm` client component, `setupWorkspace` Server Action (tenant name + slug update), `lib/utils/slug.ts`.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.3.2]** Onboarding flow: werkruimtenaam instellen na registratie
 - **[WBS 0.3.3]** Dashboard layout + protected routes
 - **[WBS 0.4.1]** Stripe checkout: subscription aanmaken
+- **[WBS 0.4.2]** Stripe webhook: subscription status updaten
 
 ## Roadmap
 

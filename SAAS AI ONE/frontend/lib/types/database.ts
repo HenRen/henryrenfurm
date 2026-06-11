@@ -20,6 +20,7 @@ export interface Database {
   public: {
     Tables: {
       tenants: {
+        Relationships: [];
         Row: {
           id: string;
           name: string;
@@ -55,6 +56,7 @@ export interface Database {
         };
       };
       profiles: {
+        Relationships: [];
         Row: {
           id: string;
           tenant_id: string;
@@ -84,7 +86,7 @@ export interface Database {
         };
       };
     };
-    Views: Record<string, never>;
+    Views: { [_ in never]: never };
     Functions: {
       my_tenant_id: {
         Args: Record<string, never>;
@@ -95,7 +97,8 @@ export interface Database {
         Returns: boolean;
       };
     };
-    Enums: Record<string, never>;
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
   };
 }
 

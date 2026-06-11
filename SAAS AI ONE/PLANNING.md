@@ -1,12 +1,12 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 16:00
-Versie: 0.3.1
+Laatste update: 2026-06-11 17:00
+Versie: 0.3.2
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 6 (40%)
+- Voltooid: 7 (47%)
 - In uitvoering: 0
-- Resterend: 9
+- Resterend: 8
 - Geschatte resterende uren: ~70
 
 ## Huidige fase
@@ -27,7 +27,7 @@ Verwachte afronding: TBD
 | 0.2.1 | FastAPI project initialiseren + auth middleware + health endpoint | ✅ Voltooid | 1u | 2026-06-11 | FastAPI app, CORS, JWT auth dep., Supabase client, health endpoint, 4 pytest tests groen |
 | 0.2.2 | Multi-tenant middleware: tenant_id extractie uit JWT | ✅ Voltooid | 0.5u | 2026-06-11 | TenantContext, get_current_tenant, CurrentTenant alias, 7 pytest tests groen (11 totaal) |
 | 0.3.1 | Supabase Auth integratie (login/register pagina's) | ✅ Voltooid | 1u | 2026-06-11 | login/register forms, Server Actions, email callback route, check-email pagina, TS clean |
-| 0.3.2 | Onboarding flow: tenant aanmaken na registratie | ⏳ Gepland | — | — | — |
+| 0.3.2 | Onboarding flow: tenant aanmaken na registratie | ✅ Voltooid | 1u | 2026-06-11 | /onboarding page, WorkspaceForm, setupWorkspace Server Action, slug utility, al-onboarded redirect |
 | 0.3.3 | Dashboard layout + protected routes | ⏳ Gepland | — | — | — |
 | 0.4.1 | Stripe checkout: subscription aanmaken | ⏳ Gepland | — | — | — |
 | 0.4.2 | Stripe webhook: status updaten in Supabase | ⏳ Gepland | — | — | — |
@@ -63,3 +63,4 @@ Verwachte afronding: TBD
 | 2026-06-11 | Supabase voor database + auth | Firebase, PlanetScale, zelf-hosted Postgres | Ingebouwde RLS, auth, realtime + pgvector voor RAG |
 | 2026-06-11 | n8n voor procesautomatisering | Zapier, Make, zelfgebouwde orchestrator | Self-hostable, gratis voor eigen gebruik, visuele editor |
 | 2026-06-11 | Optional[X] i.p.v. X \| None in Python | X \| None union syntax | Systeem Python is 3.9; union pipe syntax vereist 3.10+. Docker container gebruikt 3.11 |
+| 2026-06-11 | `as never` cast op supabase .update() | @ts-expect-error, gegenereerde types | supabase-js v2 lost .update() parameter op als `never` bij handgeschreven types. Runtime correct. Fix: `supabase gen types typescript` na provisioning Supabase project |
