@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 33% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 40% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -26,11 +26,21 @@ AI ONE is een multi-tenant SaaS platform voor bedrijven die AI willen inzetten v
 ```
 AI ONE/
 ├── frontend/              # ✅ Next.js 14 + Tailwind — fundament klaar
-│   ├── app/               # App Router (layout, globals.css, homepage)
+│   ├── app/
+│   │   ├── auth/
+│   │   │   ├── login/        # ✅ /auth/login
+│   │   │   ├── register/     # ✅ /auth/register
+│   │   │   ├── callback/     # ✅ email confirmation handler
+│   │   │   └── check-email/  # ✅ post-register wachtpagina
+│   │   └── (root)/           # homepage placeholder
+│   ├── components/
+│   │   ├── auth/             # LoginForm, RegisterForm ("use client")
+│   │   └── ui/               # FormError
 │   ├── lib/
-│   │   ├── supabase/      # browser + server + middleware clients
-│   │   └── types/         # database.ts — TypeScript types voor schema
-│   └── middleware.ts      # auth session refresh + route guards
+│   │   ├── actions/auth.ts   # Server Actions: login, register, logout
+│   │   ├── supabase/         # browser + server + middleware clients
+│   │   └── types/            # database.ts — TypeScript types
+│   └── middleware.ts         # auth session refresh + route guards
 ├── backend/               # ✅ FastAPI Python 3.11 — fundament klaar
 │   ├── main.py            # FastAPI app + CORS middleware
 │   ├── api/
@@ -132,12 +142,13 @@ docker compose up
 - **[WBS 0.1.2]** Supabase schema: `tenants` tabel, `profiles` tabel, RLS policies, pgvector extensie, auto-profile trigger na signup. Zie `supabase/migrations/001_initial_schema.sql`.
 - **[WBS 0.1.3]** Next.js 14 frontend: Tailwind, Supabase browser + server clients, auth middleware, TypeScript database types.
 - **[WBS 0.2.1]** FastAPI backend: `main.py`, `core/config.py`, `core/auth.py` (JWT dep.), `core/database.py`, `GET /api/v1/health`, 4 pytest tests.
-- **[WBS 0.2.2]** Multi-tenant middleware: `core/tenant.py` — `TenantContext` model, `get_current_tenant` dependency (profile lookup → tenant lookup → subscription gate), `CurrentTenant` type alias, 7 pytest tests.
+- **[WBS 0.2.2]** Multi-tenant middleware: `TenantContext`, `get_current_tenant`, `CurrentTenant` alias, 7 pytest tests.
+- **[WBS 0.3.1]** Auth UI: `/auth/login`, `/auth/register`, `/auth/callback` (email confirm), `/auth/check-email`. Server Actions voor login/register/logout. `LoginForm` + `RegisterForm` client components met `useActionState`.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.3.1]** Supabase Auth integratie (login/register pagina's)
-- **[WBS 0.3.2]** Onboarding flow: tenant naam instellen na registratie
+- **[WBS 0.3.2]** Onboarding flow: werkruimtenaam instellen na registratie
 - **[WBS 0.3.3]** Dashboard layout + protected routes
+- **[WBS 0.4.1]** Stripe checkout: subscription aanmaken
 
 ## Roadmap
 

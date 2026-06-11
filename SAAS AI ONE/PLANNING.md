@@ -1,12 +1,12 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 15:00
-Versie: 0.2.2
+Laatste update: 2026-06-11 16:00
+Versie: 0.3.1
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 5 (33%)
+- Voltooid: 6 (40%)
 - In uitvoering: 0
-- Resterend: 10
+- Resterend: 9
 - Geschatte resterende uren: ~70
 
 ## Huidige fase
@@ -26,7 +26,7 @@ Verwachte afronding: TBD
 | 0.1.3 | Next.js 14 frontend initialiseren + Tailwind + Supabase client | ✅ Voltooid | 1u | 2026-06-11 | package.json, tsconfig, Tailwind, Supabase clients (browser+server), DB types, middleware |
 | 0.2.1 | FastAPI project initialiseren + auth middleware + health endpoint | ✅ Voltooid | 1u | 2026-06-11 | FastAPI app, CORS, JWT auth dep., Supabase client, health endpoint, 4 pytest tests groen |
 | 0.2.2 | Multi-tenant middleware: tenant_id extractie uit JWT | ✅ Voltooid | 0.5u | 2026-06-11 | TenantContext, get_current_tenant, CurrentTenant alias, 7 pytest tests groen (11 totaal) |
-| 0.3.1 | Supabase Auth integratie (login/register pagina's) | ⏳ Gepland | — | — | — |
+| 0.3.1 | Supabase Auth integratie (login/register pagina's) | ✅ Voltooid | 1u | 2026-06-11 | login/register forms, Server Actions, email callback route, check-email pagina, TS clean |
 | 0.3.2 | Onboarding flow: tenant aanmaken na registratie | ⏳ Gepland | — | — | — |
 | 0.3.3 | Dashboard layout + protected routes | ⏳ Gepland | — | — | — |
 | 0.4.1 | Stripe checkout: subscription aanmaken | ⏳ Gepland | — | — | — |
