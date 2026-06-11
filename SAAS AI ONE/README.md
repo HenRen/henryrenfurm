@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 27% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 33% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -39,9 +39,11 @@ AI ONE/
 │   ├── core/
 │   │   ├── config.py      # Pydantic settings (env vars)
 │   │   ├── auth.py        # JWT validatie + get_current_user dependency
-│   │   └── database.py    # Supabase service-role client
+│   │   ├── database.py    # Supabase service-role client
+│   │   └── tenant.py      # TenantContext + get_current_tenant + CurrentTenant
 │   └── tests/
-│       └── test_health.py # 4 smoke tests (alle groen)
+│       ├── test_health.py # 4 smoke tests
+│       └── test_tenant.py # 7 tenant middleware tests (11 totaal groen)
 ├── supabase/
 │   ├── migrations/
 │   │   └── 001_initial_schema.sql  # ✅ tenants, profiles, RLS, pgvector
@@ -129,12 +131,13 @@ docker compose up
 - **[WBS 0.1.1]** Repository structuur & project initialisatie: directorystructuur, `.env.example`, `docker-compose.yml`, `.gitignore`.
 - **[WBS 0.1.2]** Supabase schema: `tenants` tabel, `profiles` tabel, RLS policies, pgvector extensie, auto-profile trigger na signup. Zie `supabase/migrations/001_initial_schema.sql`.
 - **[WBS 0.1.3]** Next.js 14 frontend: Tailwind, Supabase browser + server clients, auth middleware, TypeScript database types.
-- **[WBS 0.2.1]** FastAPI backend: `main.py` (CORS), `core/config.py` (pydantic-settings), `core/auth.py` (JWT dep.), `core/database.py` (Supabase client), `GET /api/v1/health`, 4 pytest smoke tests.
+- **[WBS 0.2.1]** FastAPI backend: `main.py`, `core/config.py`, `core/auth.py` (JWT dep.), `core/database.py`, `GET /api/v1/health`, 4 pytest tests.
+- **[WBS 0.2.2]** Multi-tenant middleware: `core/tenant.py` — `TenantContext` model, `get_current_tenant` dependency (profile lookup → tenant lookup → subscription gate), `CurrentTenant` type alias, 7 pytest tests.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.2.2]** Multi-tenant middleware: tenant_id + tenant_is_active uit database
 - **[WBS 0.3.1]** Supabase Auth integratie (login/register pagina's)
 - **[WBS 0.3.2]** Onboarding flow: tenant naam instellen na registratie
+- **[WBS 0.3.3]** Dashboard layout + protected routes
 
 ## Roadmap
 
