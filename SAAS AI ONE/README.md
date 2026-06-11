@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 13% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 20% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -25,7 +25,12 @@ AI ONE is een multi-tenant SaaS platform voor bedrijven die AI willen inzetten v
 
 ```
 AI ONE/
-├── frontend/              # Next.js 14 + Tailwind — nog niet gebouwd
+├── frontend/              # ✅ Next.js 14 + Tailwind — fundament klaar
+│   ├── app/               # App Router (layout, globals.css, homepage)
+│   ├── lib/
+│   │   ├── supabase/      # browser + server + middleware clients
+│   │   └── types/         # database.ts — TypeScript types voor schema
+│   └── middleware.ts      # auth session refresh + route guards
 ├── backend/               # FastAPI Python 3.11 — nog niet gebouwd
 ├── supabase/
 │   ├── migrations/
@@ -59,11 +64,17 @@ cd "AI ONE"
 cp .env.example .env
 # Bewerk .env met jouw Supabase, Stripe en OpenAI credentials
 
-# Start de lokale development omgeving
+# Frontend lokaal starten (aanbevolen tijdens development)
+cd frontend
+npm install
+npm run dev
+# → http://localhost:3000
+
+# Of: volledige stack via Docker
 docker compose up
 ```
 
-> **Let op:** Frontend en backend Dockerfiles worden aangemaakt in respectievelijk WBS 0.1.3 en 0.2.1.
+> **Let op:** Backend Dockerfile wordt aangemaakt in WBS 0.2.1.
 
 ## Configuratie
 
@@ -97,11 +108,12 @@ docker compose up
 ### ✅ Voltooid
 - **[WBS 0.1.1]** Repository structuur & project initialisatie: directorystructuur, `.env.example`, `docker-compose.yml`, `.gitignore`.
 - **[WBS 0.1.2]** Supabase schema: `tenants` tabel, `profiles` tabel, RLS policies, pgvector extensie, auto-profile trigger na signup. Zie `supabase/migrations/001_initial_schema.sql`.
+- **[WBS 0.1.3]** Next.js 14 frontend: `package.json`, `tsconfig.json`, Tailwind design tokens, Supabase browser + server clients, auth middleware (sessie refresh + route guards), TypeScript database types, `Dockerfile.dev`.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.1.3]** Next.js 14 frontend initialiseren + Tailwind + Supabase client
 - **[WBS 0.2.1]** FastAPI project initialiseren + auth middleware + health endpoint
 - **[WBS 0.2.2]** Multi-tenant middleware: tenant_id extractie uit JWT
+- **[WBS 0.3.1]** Supabase Auth integratie (login/register pagina's)
 
 ## Roadmap
 

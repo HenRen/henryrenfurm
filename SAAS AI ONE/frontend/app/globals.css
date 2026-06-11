@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-surface-border;
+  }
+
+  body {
+    @apply bg-surface-muted text-gray-900 antialiased;
+  }
+
+  /* Smooth focus rings for accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+  }
+}
+
+@layer components {
+  /* Reusable button base — extended in components/ */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2
+           text-sm font-medium transition-colors duration-150
+           disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700;
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface-subtle text-gray-700 hover:bg-surface-border;
+  }
+
+  /* Card */
+  .card {
+    @apply rounded-lg border border-surface-border bg-white shadow-card p-6;
+  }
+
+  /* Form input */
+  .input {
+    @apply block w-full rounded border border-surface-border bg-white
+           px-3 py-2 text-sm placeholder-gray-400
+           focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
+  }
+}
