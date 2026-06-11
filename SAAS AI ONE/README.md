@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** ✅ Module 0 + Module 1 voltooid | 20/20 WBS-items groen
+**Status:** ✅ Module 0 + Module 1 voltooid | 20/20 WBS-items groen | Module 1A gepland (54 taken · ~84 uur)
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -220,7 +220,8 @@ Events: checkout.session.completed, customer.subscription.*, invoice.payment_fai
 | Module | Naam | Status |
 |--------|------|--------|
 | Module 0 | SaaS Fundament (auth, multi-tenancy, billing) | ✅ Voltooid |
-| Module 1 | Bedrijfsassistent (AI chat, document Q&A) | ✅ Voltooid |
+| Module 1 | Bedrijfsassistent (AI chat, GPT-4o SSE streaming) | ✅ Voltooid |
+| Module 1A | Ollama LLM + RAG Klant-systemen (Exact, AFAS, M365, SQL) | ⏳ Gepland (~84u) |
 | Module 2 | Kennisbank (vector search, RAG) | ⏳ Gepland |
 | Module 3 | Procesautomatisering (n8n workflows) | ⏳ Gepland |
 

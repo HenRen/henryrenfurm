@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-12 02:00
-Versie: 1.3.2
+Laatste update: 2026-06-11
+Versie: 1.4.0
 
 ## Statistieken
-- Totaal WBS-items: 20
-- Voltooid: 20 (100%)
+- Totaal WBS-items: 74 (20 voltooid + 54 nieuw in Module 1A)
+- Voltooid: 20 (27%)
 - In uitvoering: 0
-- Resterend: 0
-- Geschatte resterende uren: 0
+- Resterend: 54
+- Geschatte resterende uren: ~84 uur (Module 1A)
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -47,11 +47,107 @@ Voltooid: 2026-06-11
 | 1.3.1 | Frontend: chat UI (streaming weergave, invoerveld, SubscriptionGate) | ✅ Voltooid | 1u | 2026-06-12 | ChatInterface (client), MessageBubble, ChatInput, /dashboard/assistent page, SubscriptionGate, next build ✓ |
 | 1.3.2 | Frontend: gesprekken sidebar (lijst, nieuw gesprek, verwijderen) | ✅ Voltooid | 0.5u | 2026-06-12 | ConversationSidebar, URL-state navigatie (?id=), optimistic delete, TS 0 errors |
 
+### MODULE 1A — Ollama LLM + RAG Klant-systemen
+*(Aanvulling op Module 1 — loopt parallel aan Module 2. Zie ook [WBS.md](WBS.md) voor volledige taakbreakdown.)*
+
+**Stack:** Ollama · llama3.2:8b · nomic-embed-text · Exact Online · AFAS · Microsoft 365 · SQL · n8n · FastAPI · Supabase pgvector
+
+#### FASE A — Ollama Installatie & Basis LLM-engine (~12 uur · weken 1–2)
+
+| WBS-code | Taak | Status | Uren | Opmerkingen |
+|----------|------|--------|------|-------------|
+| 1A.1.1 | Hardware-assessment: minimumvereisten Ollama vaststellen | ⏳ Gepland | 1u | Specificatie-document per klantsegment |
+| 1A.1.2 | Deployment-mode beslisdocument: on-premise vs managed VPS | ⏳ Gepland | 0.5u | Stuurt 1A.1.3–1A.1.5 |
+| 1A.1.3 | Ollama installeren op Ubuntu 22.04 LTS | ⏳ Gepland | 1u | `ollama serve` actief op poort 11434 |
+| 1A.1.4 | Ollama als systemd-service inrichten | ⏳ Gepland | 0.5u | Autostart + restart-on-failure |
+| 1A.1.5 | Firewall-regels: poort 11434 alleen voor eigen backend | ⏳ Gepland | 0.5u | ufw/iptables — verplicht voor klant-data |
+| 1A.2.1 | Model downloaden: llama3.2:8b | ⏳ Gepland | 0.5u | Primair model, NL-capabel, past in 8GB RAM |
+| 1A.2.2 | Model downloaden: nomic-embed-text | ⏳ Gepland | 0.5u | 768-dim embeddings, volledig lokaal |
+| 1A.2.3 | Model downloaden: mistral:7b (fallback) | ⏳ Gepland | 0.5u | Backup voor zwaardere taken |
+| 1A.2.4 | model_manager.py: download/update/verwijder via Python | ⏳ Gepland | 1u | Python + Ollama REST API |
+| 1A.2.5 | Modelfile voor klant-specifieke system prompt | ⏳ Gepland | 1u | Custom model 'klant-assistent' |
+| 1A.3.1 | OllamaClient klasse: wraps Ollama REST API | ⏳ Gepland | 2u | generate(), chat(), embed() — async httpx |
+| 1A.3.2 | Streaming response: SSE van Ollama → FastAPI | ⏳ Gepland | 1u | generate_stream() async generator |
+| 1A.3.3 | Timeout & retry-logica (tenacity) | ⏳ Gepland | 0.5u | max 120s, 3 retries, exponential backoff |
+| 1A.3.4 | Health-check endpoint: GET /api/ollama/health | ⏳ Gepland | 0.5u | model-status + VRAM-gebruik (psutil) |
+
+#### FASE B — RAG-systeem voor Klant-systemen (~28 uur · weken 2–5)
+
+| WBS-code | Taak | Status | Uren | Opmerkingen |
+|----------|------|--------|------|-------------|
+| 1A.4.1 | BaseExtractor abstracte klasse + Document dataclass | ⏳ Gepland | 1u | Interface voor alle extractors |
+| 1A.4.2 | Extractor: Exact Online (verkooporders, facturen, relaties) | ⏳ Gepland | 3u | exactonline Python SDK + OAuth2 |
+| 1A.4.3 | Extractor: AFAS (medewerkers, verlof, projecten, uren) | ⏳ Gepland | 3u | AFAS App Connector authenticatie |
+| 1A.4.4 | Extractor: Microsoft 365 (SharePoint + Exchange) | ⏳ Gepland | 2u | Microsoft Graph SDK (hergebruik WBS 1.2.3) |
+| 1A.4.5 | Extractor: SQL-databases (PostgreSQL/MySQL/MSSQL) | ⏳ Gepland | 2u | SQLAlchemy + schema-discovery |
+| 1A.4.6 | Extractor: REST API generiek (YAML-configuratie) | ⏳ Gepland | 2u | PyYAML + httpx — geen code nodig per API |
+| 1A.4.7 | Extractor-registry: tenant_id → ExtractorConfig | ⏳ Gepland | 1u | Python dict + Supabase tabel |
+| 1A.5.1 | Document-normalizer: extractor-output → Document object | ⏳ Gepland | 1u | titel, inhoud, bron, metadata, timestamp |
+| 1A.5.2 | Chunking-strategie voor gestructureerde data | ⏳ Gepland | 1.5u | Per record/rij/veld-groep — anders dan PDF |
+| 1A.5.3 | Embedding met nomic-embed-text (lokaal via Ollama) | ⏳ Gepland | 1u | OllamaClient.embed() → 768-dim vectoren |
+| 1A.5.4 | Supabase tabel: klant_systeem_documents + HNSW-index + RLS | ⏳ Gepland | 1u | pgvector migratie, vector(768) kolom |
+| 1A.5.5 | Deduplicatie: hash(tenant+systeem+record+content) | ⏳ Gepland | 1u | Gewijzigde records herverwerkt, rest overgeslagen |
+| 1A.5.6 | Verwijdering-sync: verdwenen records → soft-delete | ⏳ Gepland | 1u | actief=false, hard-delete na 30 dagen |
+| 1A.6.1 | Model-router: taak-type + klant-plan → model-keuze | ⏳ Gepland | 1u | Strategy pattern: snel/licht vs nauwkeurig/zwaar |
+| 1A.6.2 | Retrieval-functie: cosine similarity top-10 chunks | ⏳ Gepland | 1.5u | Supabase RPC match_klant_docs, gefilterd op tenant |
+| 1A.6.3 | Hybride retrieval: vector similarity + metadata-filter | ⏳ Gepland | 1.5u | Supabase pgvector + JSONB filter |
+| 1A.6.4 | Re-ranking: top-10 → top-3 via cross-encoder (lokaal) | ⏳ Gepland | 2u | ms-marco-MiniLM-L-6-v2, sentence-transformers |
+| 1A.6.5 | RAG-chain: vraag + top-3 chunks → Ollama → antwoord + bronnen | ⏳ Gepland | 1.5u | generate_klant_antwoord() met bron-attributie |
+| 1A.6.6 | Hallucination-guard: antwoord alleen op basis van chunks | ⏳ Gepland | 1u | Prompt engineering + verificatie-stap |
+
+#### FASE C — Synchronisatie, Scheduling & Beheer (~16 uur · weken 4–6)
+
+| WBS-code | Taak | Status | Uren | Opmerkingen |
+|----------|------|--------|------|-------------|
+| 1A.7.1 | n8n workflow: dagelijkse full-sync (02:00 's nachts) | ⏳ Gepland | 2u | Hergebruik WBS Module 3 n8n instantie |
+| 1A.7.2 | n8n workflow: real-time delta-sync bij webhook | ⏳ Gepland | 2u | Exact/AFAS webhook → near-realtime |
+| 1A.7.3 | Supabase tabel: klant_sync_runs (status per sync) | ⏳ Gepland | 1u | SQL-migratie + FastAPI schrijft na elke run |
+| 1A.7.4 | Fout-handling sync: mislukte records opslaan + retry (max 3x) | ⏳ Gepland | 1u | klant_sync_errors tabel |
+| 1A.7.5 | Rate-limiter extractors: Exact API 5000 req/dag | ⏳ Gepland | 1u | Python + Supabase teller per tenant |
+| 1A.8.1 | Dashboard-pagina 'Systemen koppelen' (Next.js) | ⏳ Gepland | 3u | /dashboard/systemen — credential-invoer + systeemkeuze |
+| 1A.8.2 | Credentials AES-256 encryptie in Supabase | ⏳ Gepland | 1.5u | Python cryptography — nooit plaintext |
+| 1A.8.3 | Sync-overzicht in dashboard: status per bronsysteem | ⏳ Gepland | 2u | Next.js + live-polling klant_sync_runs |
+| 1A.8.4 | 'Test verbinding' knop: credentials valideren voor opslaan | ⏳ Gepland | 1u | FastAPI /api/v1/systemen/test-verbinding |
+| 1A.8.5 | Data-preview: klant ziet geïndexeerde records (geanonimiseerd) | ⏳ Gepland | 1.5u | Alleen metadata zichtbaar, niet volledige data |
+
+#### FASE D — Integratie met Bestaand SaaS Platform (~20 uur · weken 5–8)
+
+| WBS-code | Taak | Status | Uren | Opmerkingen |
+|----------|------|--------|------|-------------|
+| 1A.9.1 | BaseLLMProvider abstracte klasse (complete/embed/stream) | ⏳ Gepland | 1u | Gemeenschappelijke interface OpenAI ↔ Ollama |
+| 1A.9.2 | OpenAIProvider: wraps bestaande OpenAI-aanroepen | ⏳ Gepland | 1u | Backward-compatible met WBS 1.1.x |
+| 1A.9.3 | OllamaProvider: wraps OllamaClient in zelfde interface | ⏳ Gepland | 1u | Plug-in vervanging voor OpenAI |
+| 1A.9.4 | Provider-selector: klant-plan + data-gevoeligheid + beschikbaarheid | ⏳ Gepland | 1.5u | Automatische failover Ollama → OpenAI |
+| 1A.9.5 | Refactor WBS 1.1.7 (generate_answer) naar LLMProvider | ⏳ Gepland | 1.5u | Geen breaking changes — alle smoke-tests moeten slagen |
+| 1A.9.6 | Refactor WBS 1.1.3/1.1.4 (embedding) naar LLMProvider.embed() | ⏳ Gepland | 1u | OpenAI én nomic-embed-text via zelfde interface |
+| 1A.10.1 | POST /api/v1/chat uitbreiden: query_mode parameter | ⏳ Gepland | 1u | 'documenten' \| 'klant_systemen' \| 'beide' |
+| 1A.10.2 | Multi-source retrieval: documenten + klant-systemen gecombineerd | ⏳ Gepland | 2u | retrieve_multi_source() met bron-label |
+| 1A.10.3 | Bron-attributie in antwoord: 'Kennisbank' vs 'Exact/AFAS/SQL' | ⏳ Gepland | 1u | Gesorteerde bronlijst + systeem-naam + record-ID |
+| 1A.10.4 | Chat-UI: BronBadge uitgebreid met systeem-icoon | ⏳ Gepland | 1.5u | Exact/AFAS/SharePoint iconografie in Next.js |
+| 1A.11.1 | Data-classificatie: welke velden zijn AVG-persoonsgegevens | ⏳ Gepland | 1u | Classificatie-matrix per bronsysteem |
+| 1A.11.2 | PII-filter: spaCy nl_core_news_sm detecteert + maskeert PII | ⏳ Gepland | 2u | AVG art. 25 — privacy by design |
+| 1A.11.3 | Data-retentie: geïndexeerde data verwijderd na 90 dagen zonder sync | ⏳ Gepland | 0.5u | Supabase pg_cron scheduled function |
+| 1A.11.4 | Audit-log: elke RAG-query op klant-systemen gelogd | ⏳ Gepland | 1u | klant_audit_log tabel (AVG art. 30) |
+| 1A.11.5 | VWO-addendum template voor klant-systeem-integratie | ⏳ Gepland | 1u | AVG art. 28 — Word template klaar voor ondertekening |
+
+#### FASE E — Monitoring & Definition of Done (~8 uur · weken 7–8)
+
+| WBS-code | Taak | Status | Uren | Opmerkingen |
+|----------|------|--------|------|-------------|
+| 1A.12.1 | Ollama resource-monitor: CPU/RAM/VRAM per minuut → Supabase | ⏳ Gepland | 1u | ollama_metrics tabel + collector daemon |
+| 1A.12.2 | RAG-kwaliteitsmetrics: retrieval-score, latentie, chunk-count | ⏳ Gepland | 1u | rag_metrics tabel via FastAPI middleware |
+| 1A.12.3 | Admin-dashboard sectie 'Ollama & RAG' (Next.js + Recharts) | ⏳ Gepland | 2u | Alleen platform-admin zichtbaar |
+| 1A.12.4 | Alerting: Ollama down → e-mail binnen 5 min (n8n + Resend) | ⏳ Gepland | 1u | n8n health-check workflow |
+| 1A.13.1 | E2E test: Exact koppelen → sync → vraag → antwoord met bronnen | ⏳ Gepland | 1.5u | test_e2e_exact.py slaagt volledig |
+| 1A.13.2 | Provider-switch test: OpenAI uit → Ollama neemt over | ⏳ Gepland | 1u | Kwaliteitsscore ≥ 3.5/5 gedocumenteerd |
+| 1A.13.3 | RLS-isolatietest: tenant A nooit chunks van tenant B | ⏳ Gepland | 0.5u | Hard vereiste — pytest bewijs aanwezig |
+| 1A.13.4 | Prestatie-benchmark: 50 gelijktijdige queries, p95 < 8s | ⏳ Gepland | 1u | k6 load test — rapport opgeslagen |
+
 ### MODULE 2 — Kennisbank
-*(Gepland na goedkeuring Module 1)*
+*(Gepland na Module 1A Fase D · parallel aan 1A weken 6–10)*
 
 ### MODULE 3 — Procesautomatisering
-*(Gepland na goedkeuring Module 1)*
+*(Gepland na goedkeuring Module 1A)*
 
 ## Fasegrenzen & goedkeuringen
 
