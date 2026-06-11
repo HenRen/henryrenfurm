@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-12 00:30
-Versie: 1.1.1
+Laatste update: 2026-06-12 02:00
+Versie: 1.3.2
 
 ## Statistieken
 - Totaal WBS-items: 20
-- Voltooid: 16 (80%)
+- Voltooid: 20 (100%)
 - In uitvoering: 0
-- Resterend: 4
-- Geschatte resterende uren: ~20
+- Resterend: 0
+- Geschatte resterende uren: 0
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -42,16 +42,16 @@ Voltooid: 2026-06-11
 | WBS-code | Taak | Status | Uren besteed | Datum voltooid | Opmerkingen |
 |----------|------|--------|--------------|----------------|-------------|
 | 1.1.1 | DB schema: conversations + messages tabellen + RLS | ✅ Voltooid | 0.5u | 2026-06-12 | 002_chat_schema.sql: conversations (tenant+profile FK, updated_at trigger), messages (role check, tenant_id denorm.), 4+3 RLS policies, database.ts uitgebreid, TS 0 errors |
-| 1.2.1 | Backend: POST /api/v1/chat/completions (GPT-4o, SSE streaming) | ⏳ Gepland | — | — | — |
-| 1.2.2 | Backend: conversation CRUD (list / get / delete) | ⏳ Gepland | — | — | — |
-| 1.3.1 | Frontend: chat UI (streaming weergave, invoerveld, SubscriptionGate) | ⏳ Gepland | — | — | — |
-| 1.3.2 | Frontend: gesprekken sidebar (lijst, nieuw gesprek, verwijderen) | ⏳ Gepland | — | — | — |
+| 1.2.1 | Backend: POST /api/v1/chat/completions (GPT-4o, SSE streaming) | ✅ Voltooid | 1u | 2026-06-12 | AsyncOpenAI streaming, conversation aanmaken, messages persisteren, 5 pytest-tests groen |
+| 1.2.2 | Backend: conversation CRUD (list / get / delete) | ✅ Voltooid | 0.5u | 2026-06-12 | GET list + GET detail + DELETE, 6 pytest-tests, 36 totaal groen |
+| 1.3.1 | Frontend: chat UI (streaming weergave, invoerveld, SubscriptionGate) | ✅ Voltooid | 1u | 2026-06-12 | ChatInterface (client), MessageBubble, ChatInput, /dashboard/assistent page, SubscriptionGate, next build ✓ |
+| 1.3.2 | Frontend: gesprekken sidebar (lijst, nieuw gesprek, verwijderen) | ✅ Voltooid | 0.5u | 2026-06-12 | ConversationSidebar, URL-state navigatie (?id=), optimistic delete, TS 0 errors |
 
 ### MODULE 2 — Kennisbank
-*(Gepland na goedkeuring Module 0)*
+*(Gepland na goedkeuring Module 1)*
 
 ### MODULE 3 — Procesautomatisering
-*(Gepland na goedkeuring Module 0)*
+*(Gepland na goedkeuring Module 1)*
 
 ## Fasegrenzen & goedkeuringen
 
