@@ -1,0 +1,20 @@
+# ── Framework ──────────────────────────────────────────────────
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+
+# ── Settings & validation ──────────────────────────────────────
+pydantic==2.11.5
+pydantic-settings==2.9.1
+
+# ── Auth: Supabase JWT validation ──────────────────────────────
+python-jose[cryptography]==3.5.0
+
+# ── Database: Supabase client ──────────────────────────────────
+supabase==2.15.2
+
+# ── HTTP client (internal service calls) ──────────────────────
+httpx==0.28.1
+
+# ── Testing ────────────────────────────────────────────────────
+pytest==8.3.5
+pytest-asyncio==0.25.3

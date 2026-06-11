@@ -1,7 +1,7 @@
 # AI ONE
 > Multi-tenant SaaS platform met AI bedrijfsassistent, kennisbank en procesautomatisering.
 
-**Status:** 🚧 In ontwikkeling | Fase 0/4 | 20% voltooid
+**Status:** 🚧 In ontwikkeling | Fase 0/4 | 27% voltooid
 
 ## Inhoudsopgave
 1. [Overzicht](#overzicht)
@@ -31,7 +31,17 @@ AI ONE/
 │   │   ├── supabase/      # browser + server + middleware clients
 │   │   └── types/         # database.ts — TypeScript types voor schema
 │   └── middleware.ts      # auth session refresh + route guards
-├── backend/               # FastAPI Python 3.11 — nog niet gebouwd
+├── backend/               # ✅ FastAPI Python 3.11 — fundament klaar
+│   ├── main.py            # FastAPI app + CORS middleware
+│   ├── api/
+│   │   ├── router.py      # Centrale API router (/api/v1/)
+│   │   └── health.py      # GET /api/v1/health
+│   ├── core/
+│   │   ├── config.py      # Pydantic settings (env vars)
+│   │   ├── auth.py        # JWT validatie + get_current_user dependency
+│   │   └── database.py    # Supabase service-role client
+│   └── tests/
+│       └── test_health.py # 4 smoke tests (alle groen)
 ├── supabase/
 │   ├── migrations/
 │   │   └── 001_initial_schema.sql  # ✅ tenants, profiles, RLS, pgvector
@@ -97,7 +107,17 @@ docker compose up
 
 ## API-documentatie
 
-*Nog geen endpoints beschikbaar — backend wordt gebouwd in WBS 0.2.1.*
+### GET /api/v1/health
+**Beschrijving:** Publieke health check — geen authenticatie vereist.
+**Authenticatie:** Geen
+**Response:**
+```json
+{
+  "data": { "status": "ok", "environment": "development", "version": "0.1.0" },
+  "meta": { "count": 1 }
+}
+```
+**Foutcodes:** Geen (altijd 200 als de server draait)
 
 ## Deployment
 
@@ -108,12 +128,13 @@ docker compose up
 ### ✅ Voltooid
 - **[WBS 0.1.1]** Repository structuur & project initialisatie: directorystructuur, `.env.example`, `docker-compose.yml`, `.gitignore`.
 - **[WBS 0.1.2]** Supabase schema: `tenants` tabel, `profiles` tabel, RLS policies, pgvector extensie, auto-profile trigger na signup. Zie `supabase/migrations/001_initial_schema.sql`.
-- **[WBS 0.1.3]** Next.js 14 frontend: `package.json`, `tsconfig.json`, Tailwind design tokens, Supabase browser + server clients, auth middleware (sessie refresh + route guards), TypeScript database types, `Dockerfile.dev`.
+- **[WBS 0.1.3]** Next.js 14 frontend: Tailwind, Supabase browser + server clients, auth middleware, TypeScript database types.
+- **[WBS 0.2.1]** FastAPI backend: `main.py` (CORS), `core/config.py` (pydantic-settings), `core/auth.py` (JWT dep.), `core/database.py` (Supabase client), `GET /api/v1/health`, 4 pytest smoke tests.
 
 ### ⏳ Volgende 3 items
-- **[WBS 0.2.1]** FastAPI project initialiseren + auth middleware + health endpoint
-- **[WBS 0.2.2]** Multi-tenant middleware: tenant_id extractie uit JWT
+- **[WBS 0.2.2]** Multi-tenant middleware: tenant_id + tenant_is_active uit database
 - **[WBS 0.3.1]** Supabase Auth integratie (login/register pagina's)
+- **[WBS 0.3.2]** Onboarding flow: tenant naam instellen na registratie
 
 ## Roadmap
 
