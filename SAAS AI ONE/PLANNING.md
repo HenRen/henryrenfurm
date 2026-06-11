@@ -1,13 +1,13 @@
 # PLANNING.md — AI ONE
-Laatste update: 2026-06-11 20:00
-Versie: 0.4.2
+Laatste update: 2026-06-11 21:00
+Versie: 0.4.3
 
 ## Statistieken
 - Totaal WBS-items: 15
-- Voltooid: 10 (67%)
+- Voltooid: 11 (73%)
 - In uitvoering: 0
-- Resterend: 5
-- Geschatte resterende uren: ~60
+- Resterend: 4
+- Geschatte resterende uren: ~50
 
 ## Huidige fase
 Fase 0 — SaaS Fundament
@@ -31,7 +31,7 @@ Verwachte afronding: TBD
 | 0.3.3 | Dashboard layout + protected routes | ✅ Voltooid | 1u | 2026-06-11 | sidebar, header, nav-link (active state), dashboard overview page, getAuthenticatedUser() utility |
 | 0.4.1 | Stripe checkout: subscription aanmaken | ✅ Voltooid | 1.5u | 2026-06-11 | POST /api/v1/billing/checkout, Stripe customer aanmaken, pricing pagina, UpgradeButton, success/cancel pages, 16 tests groen |
 | 0.4.2 | Stripe webhook: status updaten in Supabase | ✅ Voltooid | 1u | 2026-06-11 | POST /api/v1/billing/webhook, Stripe sig. verificatie, 4 event types, customer lookup fallback, 9 tests (25 totaal groen) |
-| 0.4.3 | Subscription gating: toegang op basis van stripe_status | ⏳ Gepland | — | — | — |
+| 0.4.3 | Subscription gating: toegang op basis van stripe_status | ✅ Voltooid | 0.5u | 2026-06-11 | isSubscriptionActive(), UpgradePrompt, SubscriptionGate (Server Component), sidebar badge verbeterd, dashboard statuskaart, TS 0 errors |
 | 0.5.1 | Vercel configuratie frontend | ⏳ Gepland | — | — | — |
 | 0.5.2 | Railway/Render configuratie backend | ⏳ Gepland | — | — | — |
 

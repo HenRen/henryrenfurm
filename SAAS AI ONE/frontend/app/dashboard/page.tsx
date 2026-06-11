@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getAuthenticatedUser } from "@/lib/data/user-context";
+import {
+  getStatusColor,
+  getStatusLabel,
+  isSubscriptionActive,
+} from "@/lib/billing/subscription";
 
 export const metadata: Metadata = { title: "Overzicht" };
 
@@ -76,6 +82,45 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {/* Subscription status card — shown when not active */}
+      {!isSubscriptionActive(tenant.stripe_status ?? null) && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-start gap-3">
+            <svg
+              className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-800">
+                Abonnement vereist —{" "}
+                <span className="font-normal">
+                  {getStatusLabel(tenant.stripe_status ?? null)}
+                </span>
+              </p>
+              <p className="mt-0.5 text-xs text-amber-700">
+                Kies een abonnement om toegang te krijgen tot alle AI ONE modules.
+              </p>
+            </div>
+            <Link
+              href="/dashboard/upgrade"
+              className="shrink-0 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition-colors"
+            >
+              Upgraden
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Platform status */}
       <div>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">
@@ -86,7 +131,7 @@ export default async function DashboardPage() {
             { label: "Database (Supabase)", done: true },
             { label: "Authenticatie", done: true },
             { label: "Multi-tenant isolatie", done: true },
-            { label: "Stripe betalingen", done: false },
+            { label: "Stripe betalingen", done: true },
             { label: "Bedrijfsassistent (Module 1)", done: false },
             { label: "Kennisbank (Module 2)", done: false },
             { label: "Automatisering (Module 3)", done: false },

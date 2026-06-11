@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { NavLink } from "@/components/dashboard/nav-link";
 import type { Tenant } from "@/lib/types/database";
+import {
+  getStatusColor,
+  getStatusLabel,
+  isSubscriptionActive,
+} from "@/lib/billing/subscription";
 
 // SVG icons — inline to avoid an icon library dependency at this stage
 const Icons = {
@@ -89,25 +94,31 @@ export function Sidebar({ tenant }: SidebarProps) {
 
       {/* Subscription status badge */}
       <div className="border-t border-surface-border p-3">
-        <div className="flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2">
-          <span
-            className={[
-              "h-2 w-2 rounded-full",
-              tenant.stripe_status === "active"
-                ? "bg-green-400"
-                : tenant.stripe_status === "trialing"
-                ? "bg-blue-400"
-                : "bg-yellow-400",
-            ].join(" ")}
-          />
-          <span className="text-xs text-gray-500 capitalize">
-            {tenant.stripe_status === "trialing"
-              ? "Proefperiode"
-              : tenant.stripe_status === "active"
-              ? "Actief"
-              : tenant.stripe_status}
-          </span>
-        </div>
+        {isSubscriptionActive(tenant.stripe_status ?? null) ? (
+          <div className="flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2">
+            <span
+              className={[
+                "h-2 w-2 rounded-full",
+                getStatusColor(tenant.stripe_status ?? null) === "green"
+                  ? "bg-green-400"
+                  : "bg-blue-400",
+              ].join(" ")}
+            />
+            <span className="text-xs text-gray-500">
+              {getStatusLabel(tenant.stripe_status ?? null)}
+            </span>
+          </div>
+        ) : (
+          <Link
+            href="/dashboard/upgrade"
+            className="flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 hover:bg-amber-100 transition-colors"
+          >
+            <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+            <span className="text-xs text-amber-700 font-medium truncate">
+              {getStatusLabel(tenant.stripe_status ?? null)} · Upgraden
+            </span>
+          </Link>
+        )}
       </div>
     </aside>
   );
